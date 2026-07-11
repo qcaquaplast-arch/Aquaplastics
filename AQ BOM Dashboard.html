@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AQ BOM Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#1f2937;--muted:#64748b;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--line:#dbe3ef;--soft:#eef6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#1d4ed8,#0f766e);color:#fff;padding:16px 20px;position:sticky;top:0;z-index:10;box-shadow:0 3px 10px #0002}
+header h1{margin:0;font-size:22px} header p{margin:5px 0 0;font-size:13px;opacity:.95}
+main{max-width:1350px;margin:auto;padding:14px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.nav button{background:#e2e8f0;color:#0f172a}
+.nav button.active{background:var(--blue);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px #1f293712;padding:15px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+h2{font-size:18px;margin:0 0 12px} h3{font-size:15px;margin:14px 0 8px}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;background:white}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #2563eb22}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+button{border:none;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer;background:var(--blue);color:white;font-size:13px}
+button.green{background:var(--green)} button.red{background:var(--red)} button.dark{background:#475569} button.light{background:#e2e8f0;color:#0f172a}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px}
+.small{font-size:12px;color:var(--muted)}
+.total{background:var(--soft);border:1px solid #bfdbfe;border-radius:12px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0}
+.total div{background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:9px}.total b{font-size:18px;color:#1d4ed8}
+.table-wrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #dbe3ef;padding:7px;text-align:left;vertical-align:top}
+th{background:#eaf1ff;color:#0f172a;position:sticky;top:0;z-index:1}
+tbody tr:nth-child(even){background:#f8fafc}
+.hide{display:none}
+.badge{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700}
+
+.dept-card{background:linear-gradient(135deg,#eff6ff,#ecfeff 45%,#f0fdf4);border:1px solid #93c5fd;border-radius:16px;padding:14px;margin:12px 0 16px;box-shadow:0 8px 20px #0f172a14}
+.dept-card h3{margin:0 0 10px;font-size:17px;color:#0f172a;display:flex;align-items:center;gap:8px}
+.dept-card h3:before{content:'📌'}
+#deptTable th{background:linear-gradient(135deg,#1d4ed8,#0f766e);color:white}
+#deptTable tbody tr:nth-child(1) td{background:#eff6ff}
+#deptTable tbody tr:nth-child(2) td{background:#f0fdf4}
+#deptTable tbody tr:nth-child(3) td{background:#fff7ed}
+#deptTable tbody tr:nth-child(4) td{background:#fdf2f8}
+#deptTable td:first-child{font-weight:700;color:#0f172a;border-left:5px solid #2563eb}
+.view-title{font-size:13px;color:#475569;margin-bottom:8px}
+@media(max-width:900px){.grid,.row,.row3,.row4,.total{grid-template-columns:1fr}}
+@media print{header,.nav,.no-print,#masterPage,#formPage{display:none!important}body{background:white}main{padding:0}.card{border:none;box-shadow:none}.table-wrap{max-height:none;overflow:visible;border:none}th{position:static}}
+</style>
+</head>
+<body>
+<header>
+<h1>AQ BOM Dashboard</h1>
+
+</header>
+<main>
+<div class="nav no-print">
+<button id="tabForm" class="active" onclick="showPage('form')">BOM Entry</button>
+<button id="tabDash" onclick="showPage('dash')">BOM Dashboard</button>
+</div>
+
+<section id="formPage">
+<div class="grid">
+<div class="card">
+<h2>1. Part Search & Auto Fill</h2>
+
+<div class="row">
+<div><label>Search Part Name</label><input id="partSearch" list="partList" placeholder="Part name type pannunga..."><datalist id="partList"></datalist></div>
+<div><label>Select Part</label><select id="partSelect"><option value="">-- Select --</option></select></div>
+</div>
+
+<h3>Auto Fill / Manual Edit</h3>
+<div class="row">
+<div><label>Customer</label><input id="customer"></div>
+<div><label>Part Name</label><input id="partName"></div>
+</div>
+<div class="row">
+<div><label>Part No / Drawing No</label><input id="partNo"></div>
+<div><label>Material</label><input id="material"></div>
+</div>
+<div class="row3">
+<div><label>Colour</label><input id="colour"></div>
+<div><label>Part Weight (g)</label><input id="partWeight" type="number" step="0.001"></div>
+<div><label>Runner Weight (g)</label><input id="runnerWeight" type="number" step="0.001"></div>
+</div>
+
+<h3>Special Items</h3>
+<div class="row4">
+<div><label>Insert</label><select id="insertReq"><option>No</option><option>Yes</option></select></div>
+<div><label>Insert Type</label><input id="insertType" placeholder="Eg: Brass Insert / Metal Insert"></div>
+<div><label>Insert Qty / Part</label><input id="insertQty" type="number" step="0.001" value="0"></div>
+<div><label>Ring</label><select id="ringReq"><option>No</option><option>Yes</option></select></div>
+</div>
+<div class="row">
+<div><label>Ring Type</label><input id="ringType" placeholder="Eg: Rubber Ring / Steel Ring"></div>
+<div><label>Ring Qty / Part</label><input id="ringQty" type="number" step="0.001" value="0"></div>
+</div>
+<div class="row3">
+<div><label>Chloroform Required</label><select id="chloroformReq"><option>No</option><option>Yes</option></select></div>
+<div><label>Chloroform Qty / Part (ml)</label><input id="chloroformQty" type="number" step="0.001" value="0"></div>
+<div><label>Mould Availability</label><select id="mouldAvail"><option>Available</option><option>Not Available</option><option>Under Maintenance</option><option>At Sugi</option></select></div>
+</div>
+<div><label>Manual Remarks</label><textarea id="remarks" rows="2" placeholder="Any note"></textarea></div>
+</div>
+
+<div class="card">
+<h2>2. Required Qty & Material Split</h2>
+<div class="row3">
+<div><label>Required Part Qty</label><input id="requiredQty" type="number" step="1" placeholder="Eg: 5000"></div>
+<div><label>Total Weight / Part (g)</label><input id="totalWeight" readonly></div>
+<div><label>Required KG</label><input id="requiredKg" readonly></div>
+</div>
+<h3>Mixing Ratio</h3>
+<div class="row3">
+<div><label>Option 1 Material</label><input id="mainMatName" placeholder=""></div>
+<div><label>Option 2 Material</label><input id="rpMatName" placeholder=""></div>
+<div><label>Option 3 Material</label><input id="otherMatName" placeholder=""></div>
+</div>
+<div class="row3">
+<div><label>Option 1 %</label><input id="mainPct" type="number" step="0.01" value="100"></div>
+<div><label>Option 2 %</label><input id="rpPct" type="number" step="0.01" value="0"></div>
+<div><label>Option 3 %</label><input id="otherPct" type="number" step="0.01" value="0"></div>
+</div>
+<div class="total">
+<div>Total KG<br><b id="boxReqKg">0.000</b></div>
+<div><span id="boxMainName">Main</span> KG<br><b id="boxMainKg">0.000</b></div>
+<div><span id="boxRpName">RP</span> KG<br><b id="boxRpKg">0.000</b></div>
+<div><span id="boxOtherName">Others</span> KG<br><b id="boxOtherKg">0.000</b></div>
+</div>
+
+<h3>Packing Method</h3>
+<div class="row4">
+<div><label>Cardboard</label><select id="cardboard"><option>Small</option><option>Big</option><option>Not Required</option></select></div>
+<div><label>Polythene</label><select id="polythene"><option>Yes</option><option>No</option></select></div>
+<div><label>Tape</label><select id="tape"><option>Yes</option><option>No</option></select></div>
+<div><label>Packing Sticker</label><select id="sticker"><option>Yes</option><option>No</option></select></div>
+</div>
+<div class="row">
+<div><label>Qty / Box</label><input id="qtyBox" type="number"></div>
+<div><label>Prepared By</label><input id="preparedBy" placeholder="Name"></div>
+</div>
+<div class="btns">
+<button class="green" onclick="saveBOM()">Save / Update BOM</button>
+<button class="light" onclick="clearForm()">Clear</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="dashPage" class="hide">
+<div class="card">
+<h2>BOM Dashboard</h2>
+<div class="row no-print">
+<div><label>Part Name Search</label><input id="dashSearch" list="dashPartList" placeholder="Part name search..." oninput="currentViewIndex=-1;renderBOM();renderDeptRequirement()"><datalist id="dashPartList"></datalist></div>
+</div>
+<div id="deptRequirementBox" class="dept-card hide">
+<h3>Department Wise Requirement</h3>
+<div id="viewPartTitle" class="view-title"></div>
+<div class="table-wrap" style="max-height:none;margin-bottom:0">
+<table id="deptTable">
+<thead><tr><th>Department</th><th>Requirement / Details</th><th>Qty / KG</th><th>Remarks</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<div class="btns no-print">
+<button onclick="exportCSV()">Export Excel CSV</button>
+<button class="dark" onclick="window.print()">Print</button>
+<button class="red" onclick="clearBOM()">Clear All BOM</button>
+</div><br>
+<div class="table-wrap">
+<table id="bomTable">
+<thead>
+<tr>
+<th>S.No</th><th>Customer</th><th>Part Name</th><th>Material</th><th>Colour</th><th>Req Qty</th><th>Req KG</th><th>Main/RP/Others KG</th><th>Insert</th><th>Ring</th><th>Chloroform</th><th>Mould</th><th>Packing</th><th class="no-print">Action</th>
+</tr>
+</thead><tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="masterPage" class="hide" style="display:none"></section>
+
+</main>
+
+<script>
+const sampleMaster=[
+{customer:'ELGI',partName:'Silencer Slit',partNo:'',material:'PP Black',colour:'Black',partWeight:118,runnerWeight:12,insertReq:'No',insertType:'',insertQty:0,ringReq:'No',ringType:'',ringQty:0,chloroformReq:'No',chloroformQty:0,mouldAvail:'Available',cardboard:'Small',polythene:'Yes',tape:'Yes',sticker:'Yes',qtyBox:50},
+{customer:'SUGI',partName:'71F Cooling Fan Cover',partNo:'71F',material:'PP Black',colour:'Black',partWeight:145,runnerWeight:15,insertReq:'No',insertType:'',insertQty:0,ringReq:'No',ringType:'',ringQty:0,chloroformReq:'No',chloroformQty:0,mouldAvail:'Available',cardboard:'Big',polythene:'Yes',tape:'Yes',sticker:'Yes',qtyBox:25},
+{customer:'AQUASUB',partName:'Cap',partNo:'',material:'Noryl Natural',colour:'Natural',partWeight:100,runnerWeight:8,insertReq:'Yes',insertType:'Brass Insert',insertQty:1,ringReq:'No',ringType:'',ringQty:0,chloroformReq:'No',chloroformQty:0,mouldAvail:'Available',cardboard:'Small',polythene:'Yes',tape:'Yes',sticker:'Yes',qtyBox:50},
+{customer:'AKIRA',partName:'MCP Clamp',partNo:'',material:'PP',colour:'Black',partWeight:60,runnerWeight:5,insertReq:'No',insertType:'',insertQty:0,ringReq:'Yes',ringType:'Rubber Ring',ringQty:1,chloroformReq:'No',chloroformQty:0,mouldAvail:'Available',cardboard:'Small',polythene:'Yes',tape:'Yes',sticker:'Yes',qtyBox:100},
+{customer:'AQUA',partName:'Starter Box Top',partNo:'',material:'ABS',colour:'Black',partWeight:180,runnerWeight:20,insertReq:'Yes',insertType:'Brass Insert',insertQty:4,ringReq:'No',ringType:'',ringQty:0,chloroformReq:'Yes',chloroformQty:1,mouldAvail:'Available',cardboard:'Big',polythene:'Yes',tape:'Yes',sticker:'Yes',qtyBox:20}
+];
+
+let master=JSON.parse(localStorage.getItem('bom_base_master_v5')||'null') || sampleMaster;
+let bom=JSON.parse(localStorage.getItem('bom_dashboard_v5')||'[]');
+let editMasterIndex=-1;
+let currentViewIndex=-1;
+
+function n(v){return Number(String(v??'').replace(/,/g,''))||0}
+function s(v){return String(v??'').trim()}
+function makeKey(r){return (s(r.partName)+'|'+s(r.material)+'|'+s(r.partNo)).toLowerCase().replace(/[^a-z0-9|]/g,'')}
+function fmt(v){v=Number(v||0);return Number.isInteger(v)?String(v):v.toFixed(3)}
+function saveAll(){localStorage.setItem('bom_base_master_v5',JSON.stringify(master));localStorage.setItem('bom_dashboard_v5',JSON.stringify(bom))}
+
+function showPage(p){
+['form','dash'].forEach(x=>{
+  document.getElementById(x+'Page').classList.toggle('hide',x!==p);
+  document.getElementById('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===p);
+});
+if(p==='dash')renderBOM();
+}
+
+function refreshSearch(){
+let dl=document.getElementById('partList'), sel=document.getElementById('partSelect'); dl.innerHTML=''; sel.innerHTML='<option value="">-- Select --</option>';
+master.forEach((r,i)=>{let label=[r.partName,r.material,r.customer].filter(Boolean).join(' | ');let o=document.createElement('option');o.value=label;dl.appendChild(o);let so=document.createElement('option');so.value=i;so.textContent=label;sel.appendChild(so)})
+}
+document.getElementById('partSearch').addEventListener('input',e=>{let q=e.target.value.toLowerCase();let i=master.findIndex(r=>[r.partName,r.material,r.customer,r.partNo].join(' ').toLowerCase().includes(q));if(i>=0){document.getElementById('partSelect').value=i;fillPart(i)}})
+document.getElementById('partSelect').addEventListener('change',e=>{if(e.target.value!=='')fillPart(Number(e.target.value))})
+
+function fillPart(i){
+let r=master[i]; if(!r)return;
+setVal('customer',r.customer);setVal('partName',r.partName);setVal('partNo',r.partNo);setVal('material',r.material);setVal('colour',r.colour);
+setVal('mainMatName',r.mainMatName || '');setVal('rpMatName',r.rpMatName || '');setVal('otherMatName',r.otherMatName || '');
+setVal('partWeight',r.partWeight);setVal('runnerWeight',r.runnerWeight);setVal('insertReq',r.insertReq);setVal('insertType',r.insertType);setVal('insertQty',r.insertQty);setVal('ringReq',r.ringReq);setVal('ringType',r.ringType);setVal('ringQty',r.ringQty);
+setVal('chloroformReq',r.chloroformReq);setVal('chloroformQty',r.chloroformQty);setVal('mouldAvail',r.mouldAvail);
+setVal('cardboard',r.cardboard);setVal('polythene',r.polythene);setVal('tape',r.tape);setVal('sticker',r.sticker);setVal('qtyBox',r.qtyBox);
+calc();
+}
+function setVal(id,v){document.getElementById(id).value=v??''}
+
+['requiredQty','partWeight','runnerWeight','mainPct','rpPct','otherPct','mainMatName','rpMatName','otherMatName'].forEach(id=>document.getElementById(id).addEventListener('input',calc))
+function calc(){
+let qty=n(document.getElementById('requiredQty').value), pw=n(document.getElementById('partWeight').value), rw=n(document.getElementById('runnerWeight').value);
+let total=pw+rw, kg=qty*total/1000, mp=n(mainPct.value), rp=n(rpPct.value), op=n(otherPct.value);
+totalWeight.value=total?total.toFixed(3):''; requiredKg.value=kg?kg.toFixed(3):'';
+boxReqKg.textContent=kg.toFixed(3); boxMainKg.textContent=(kg*mp/100).toFixed(3); boxRpKg.textContent=(kg*rp/100).toFixed(3); boxOtherKg.textContent=(kg*op/100).toFixed(3);
+boxMainName.textContent=s(mainMatName.value)||'Option 1'; boxRpName.textContent=s(rpMatName.value)||'Option 2'; boxOtherName.textContent=s(otherMatName.value)||'Option 3';
+}
+function formObj(){
+calc();
+let kg=n(requiredKg.value), mp=n(mainPct.value), rp=n(rpPct.value), op=n(otherPct.value);
+return {id:makeKey({partName:partName.value,material:material.value,partNo:partNo.value}),customer:s(customer.value),partName:s(partName.value),partNo:s(partNo.value),material:s(material.value),colour:s(colour.value),partWeight:n(partWeight.value),runnerWeight:n(runnerWeight.value),requiredQty:n(requiredQty.value),requiredKg:kg,mainMatName:s(mainMatName.value),rpMatName:s(rpMatName.value),otherMatName:s(otherMatName.value),mainPct:mp,rpPct:rp,otherPct:op,mainKg:kg*mp/100,rpKg:kg*rp/100,otherKg:kg*op/100,insertReq:insertReq.value,insertType:s(insertType.value),insertQty:n(insertQty.value),ringReq:ringReq.value,ringType:s(ringType.value),ringQty:n(ringQty.value),chloroformReq:chloroformReq.value,chloroformQty:n(chloroformQty.value),mouldAvail:mouldAvail.value,cardboard:cardboard.value,polythene:polythene.value,tape:tape.value,sticker:sticker.value,qtyBox:s(qtyBox.value),preparedBy:s(preparedBy.value),remarks:s(remarks.value),updatedAt:new Date().toLocaleString()}
+}
+function saveBOM(){
+let r=formObj(); if(!r.partName){alert('Part Name enter/select pannunga');return} if(!r.requiredQty){alert('Required Qty enter pannunga');return}
+let i=bom.findIndex(x=>x.id===r.id); if(i>=0)bom[i]={...bom[i],...r}; else bom.push(r); saveAll(); renderBOM(); alert('BOM Dashboard-la save/update aagiduchu'); showPage('dash')
+}
+function updateBOMQty(i,val){let r=bom[i];r.requiredQty=n(val);let kg=r.requiredQty*(n(r.partWeight)+n(r.runnerWeight))/1000;r.requiredKg=kg;r.mainKg=kg*n(r.mainPct)/100;r.rpKg=kg*n(r.rpPct)/100;r.otherKg=kg*n(r.otherPct)/100;r.updatedAt=new Date().toLocaleString();saveAll();renderBOM();if(currentViewIndex===i)renderDeptRequirement()}
+function renderBOM(){
+refreshDashList();
+let tb=document.querySelector('#bomTable tbody');tb.innerHTML='';
+let q=(document.getElementById('dashSearch')?.value||'').toLowerCase();
+let data=bom.map((r,i)=>({r,i})).filter(x=>!q || [x.r.partName,x.r.material,x.r.customer,x.r.partNo].join(' ').toLowerCase().includes(q));
+if(!data.length){tb.innerHTML='<tr><td colspan="14" class="small">Search-ku matching BOM illa.</td></tr>';return;}
+data.forEach(({r,i},rowNo)=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${rowNo+1}</td><td>${r.customer||'-'}</td><td><b>${r.partName||'-'}</b><br><span class="small">${r.partNo||''}</span></td><td>${r.material||'-'}</td><td>${r.colour||'-'}</td><td class="no-print"><input type="number" value="${r.requiredQty}" onchange="updateBOMQty(${i},this.value)" style="width:85px"></td><td>${fmt(r.requiredKg)}</td><td>${r.mainMatName||'Option 1'}: ${fmt(r.mainKg)}<br>${r.rpMatName||'Option 2'}: ${fmt(r.rpKg)}<br>${r.otherMatName||'Option 3'}: ${fmt(r.otherKg)}</td><td>${r.insertReq}<br>${r.insertType||'-'}<br>Qty: ${fmt(r.insertQty)}</td><td>${r.ringReq}<br>${r.ringType||'-'}<br>Qty: ${fmt(r.ringQty)}</td><td>${r.chloroformReq} / ${fmt(r.chloroformQty)} ml</td><td><span class="badge">${r.mouldAvail}</span></td><td>Cardboard: ${r.cardboard}<br>Polythene:${r.polythene}, Tape:${r.tape}, Sticker:${r.sticker}<br>Qty/Box:${r.qtyBox||'-'}</td><td class="no-print"><button class="light" onclick="viewBOM(${i})">View</button> <button class="light" onclick="editBOM(${i})">Edit</button> <button class="red" onclick="delBOM(${i})">Delete</button></td>`;tb.appendChild(tr)})
+}
+function editBOM(i){let r=bom[i];for(let k in r){if(document.getElementById(k))document.getElementById(k).value=r[k]}calc();showPage('form')}
+function delBOM(i){if(confirm('Delete pannalama?')){bom.splice(i,1);if(currentViewIndex===i)currentViewIndex=-1;saveAll();renderBOM();renderDeptRequirement()}}
+function clearBOM(){if(confirm('All BOM clear pannalama?')){bom=[];currentViewIndex=-1;saveAll();renderBOM();renderDeptRequirement()}}
+function clearForm(){document.querySelectorAll('#formPage input,#formPage textarea').forEach(x=>x.value='');insertType.value='';ringType.value='';insertReq.value='No';ringReq.value='No';chloroformReq.value='No';mouldAvail.value='Available';cardboard.value='Small';polythene.value='Yes';tape.value='Yes';sticker.value='Yes';mainMatName.value='';rpMatName.value='';otherMatName.value='';mainPct.value=100;rpPct.value=0;otherPct.value=0;calc()}
+
+function saveToMaster(){let r=formObj(); if(!r.partName){alert('Part Name enter pannunga');return} let m={customer:r.customer,partName:r.partName,partNo:r.partNo,material:r.material,colour:r.colour,partWeight:r.partWeight,runnerWeight:r.runnerWeight,mainMatName:r.mainMatName,rpMatName:r.rpMatName,otherMatName:r.otherMatName,insertReq:r.insertReq,insertType:r.insertType,insertQty:r.insertQty,ringReq:r.ringReq,ringType:r.ringType,ringQty:r.ringQty,chloroformReq:r.chloroformReq,chloroformQty:r.chloroformQty,mouldAvail:r.mouldAvail,cardboard:r.cardboard,polythene:r.polythene,tape:r.tape,sticker:r.sticker,qtyBox:r.qtyBox};let i=master.findIndex(x=>makeKey(x)===makeKey(m)); if(i>=0)master[i]=m; else master.push(m);saveAll();refreshSearch();alert('Base Data Master-la save/update aagiduchu')}
+function masterObj(){return{customer:s(mCustomer.value),partName:s(mPartName.value),partNo:s(mPartNo.value),material:s(mMaterial.value),colour:s(mColour.value),partWeight:n(mPartWeight.value),runnerWeight:n(mRunnerWeight.value),insertReq:mInsertReq.value,insertType:s(mInsertType.value),insertQty:n(mInsertQty.value),ringReq:mRingReq.value,ringType:s(mRingType.value),ringQty:n(mRingQty.value),chloroformReq:mChloroformReq.value,chloroformQty:n(mChloroformQty.value),mouldAvail:mMouldAvail.value,cardboard:mCardboard.value,polythene:mPolythene.value,tape:mTape.value,sticker:mSticker.value,qtyBox:s(mQtyBox.value)}}
+function addMaster(){let r=masterObj(); if(!r.partName){alert('Part Name enter pannunga');return} if(editMasterIndex>=0){master[editMasterIndex]=r;editMasterIndex=-1}else{let i=master.findIndex(x=>makeKey(x)===makeKey(r)); if(i>=0)master[i]=r; else master.push(r)}saveAll();refreshSearch();renderMaster();clearMasterForm()}
+function renderMaster(){let tb=document.querySelector('#masterTable tbody');tb.innerHTML='';master.forEach((r,i)=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${r.customer}</td><td><b>${r.partName}</b><br><span class="small">${r.partNo||''}</span></td><td>${r.material}</td><td>${r.colour}</td><td>Part:${fmt(r.partWeight)}<br>Runner:${fmt(r.runnerWeight)}</td><td>Insert:${r.insertReq} - ${r.insertType||'-'} / ${fmt(r.insertQty)}<br>Ring:${r.ringReq} - ${r.ringType||'-'} / ${fmt(r.ringQty)}<br>Chloroform:${r.chloroformReq}/${fmt(r.chloroformQty)} ml</td><td>${r.mouldAvail}</td><td>${r.cardboard}<br>Poly:${r.polythene}, Tape:${r.tape}, Sticker:${r.sticker}<br>Qty/Box:${r.qtyBox||'-'}</td><td><button class="light" onclick="editMaster(${i})">Edit</button> <button class="red" onclick="delMaster(${i})">Delete</button></td>`;tb.appendChild(tr)})}
+function editMaster(i){let r=master[i];editMasterIndex=i;mCustomer.value=r.customer;mPartName.value=r.partName;mPartNo.value=r.partNo;mMaterial.value=r.material;mColour.value=r.colour;mPartWeight.value=r.partWeight;mRunnerWeight.value=r.runnerWeight;mInsertReq.value=r.insertReq;mInsertType.value=r.insertType||'';mInsertQty.value=r.insertQty;mRingReq.value=r.ringReq;mRingType.value=r.ringType||'';mRingQty.value=r.ringQty;mChloroformReq.value=r.chloroformReq;mChloroformQty.value=r.chloroformQty;mMouldAvail.value=r.mouldAvail;mCardboard.value=r.cardboard;mPolythene.value=r.polythene;mTape.value=r.tape;mSticker.value=r.sticker;mQtyBox.value=r.qtyBox}
+function delMaster(i){if(confirm('Master record delete pannalama?')){master.splice(i,1);saveAll();refreshSearch();renderMaster()}}
+function clearMasterForm(){editMasterIndex=-1;document.querySelectorAll('#masterPage input').forEach(x=>x.value='');mInsertReq.value='No';mRingReq.value='No';mChloroformReq.value='No';mMouldAvail.value='Available';mCardboard.value='Small';mPolythene.value='Yes';mTape.value='Yes';mSticker.value='Yes';mInsertQty.value=0;mRingQty.value=0;mChloroformQty.value=0}
+function resetSampleMaster(){if(confirm('Sample master reset pannalama? Existing master replace aagum.')){master=JSON.parse(JSON.stringify(sampleMaster));saveAll();refreshSearch();renderMaster()}}
+
+function refreshDashList(){
+    const dl=document.getElementById('dashPartList');
+    if(!dl) return;
+    dl.innerHTML='';
+    bom.forEach((r)=>{
+        let label=[r.partName,r.material,r.customer].filter(Boolean).join(' | ');
+        let o=document.createElement('option'); o.value=label; dl.appendChild(o);
+    });
+}
+function defaultDeptRows(r){
+    const insertTotal = Number(r.requiredQty||0) * Number(r.insertQty||0);
+    const ringTotal = Number(r.requiredQty||0) * Number(r.ringQty||0);
+    const chloroTotal = Number(r.requiredQty||0) * Number(r.chloroformQty||0);
+    return [
+        {dept:'Raw Material', req:`${r.material || '-'}<br>${r.mainMatName||'Option 1'} / ${r.rpMatName||'Option 2'} / ${r.otherMatName||'Option 3'} split`, qty:`Total: ${fmt(r.requiredKg)} KG<br>${r.mainMatName||'Option 1'}: ${fmt(r.mainKg)} KG<br>${r.rpMatName||'Option 2'}: ${fmt(r.rpKg)} KG<br>${r.otherMatName||'Option 3'}: ${fmt(r.otherKg)} KG`, remarks:`Colour: ${r.colour || '-'}<br>Part+Runner: ${fmt(Number(r.partWeight||0)+Number(r.runnerWeight||0))} g`},
+        {dept:'Production', req:`Injection moulding requirement<br>Mould Availability: <b>${r.mouldAvail || '-'}</b><br>Insert: ${r.insertReq || 'No'} ${r.insertType ? '('+r.insertType+')' : ''}`, qty:`Required Part Qty: ${fmt(r.requiredQty)} Nos<br>Insert Total: ${fmt(insertTotal)} Nos`, remarks:`Part Wt: ${fmt(r.partWeight)} g<br>Runner Wt: ${fmt(r.runnerWeight)} g`},
+        {dept:'Secondary Operation', req:`Ring: ${r.ringReq || 'No'} ${r.ringType ? '('+r.ringType+')' : ''}<br>Chloroform: ${r.chloroformReq || 'No'}`, qty:`Ring Total: ${fmt(ringTotal)} Nos<br>Chloroform: ${fmt(chloroTotal)} ml`, remarks:r.remarks || '-'},
+        {dept:'Packing', req:`Cardboard: ${r.cardboard || '-'}<br>Polythene: ${r.polythene || '-'}<br>Tape: ${r.tape || '-'}<br>Packing Sticker: ${r.sticker || '-'}`, qty:`Qty/Box: ${r.qtyBox || '-'}<br>Box Required: ${r.qtyBox ? Math.ceil(Number(r.requiredQty||0)/Number(r.qtyBox)) : '-'}`, remarks:`Prepared By: ${r.preparedBy || '-'}`}
+    ];
+}
+function renderDeptRequirement(){
+    const box=document.getElementById('deptRequirementBox');
+    const tb=document.querySelector('#deptTable tbody');
+    const title=document.getElementById('viewPartTitle');
+    if(!tb || !box) return;
+    if(currentViewIndex<0 || !bom[currentViewIndex]){
+        box.classList.add('hide');
+        tb.innerHTML='';
+        if(title) title.textContent='';
+        return;
+    }
+    const r=bom[currentViewIndex];
+    box.classList.remove('hide');
+    if(title) title.innerHTML = `<b>Part:</b> ${r.partName || '-'} &nbsp; | &nbsp; <b>Customer:</b> ${r.customer || '-'} &nbsp; | &nbsp; <b>Required Qty:</b> ${fmt(r.requiredQty)} Nos`;
+    const rows = defaultDeptRows(r);
+    tb.innerHTML = rows.map(x=>`<tr><td><b>${x.dept}</b></td><td>${x.req}</td><td>${x.qty}</td><td>${x.remarks}</td></tr>`).join('');
+}
+function viewBOM(i){
+    currentViewIndex=i;
+    renderDeptRequirement();
+    document.getElementById('deptRequirementBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function clearDeptView(){currentViewIndex=-1;document.getElementById('dashSearch').value='';renderBOM();renderDeptRequirement();}
+
+function exportCSV(){if(!bom.length){alert('BOM data illa');return}let rows=[['S.No','Customer','Part Name','Part No','Material','Colour','Part Wt g','Runner Wt g','Req Qty','Req KG','Option 1 Material','Option 1 KG','Option 2 Material','Option 2 KG','Option 3 Material','Option 3 KG','Insert','Insert Type','Insert Qty','Ring','Ring Type','Ring Qty','Chloroform','Chloroform Qty ml','Mould Availability','Cardboard','Polythene','Tape','Sticker','Qty/Box','Remarks','Prepared By']];bom.forEach((r,i)=>rows.push([i+1,r.customer,r.partName,r.partNo,r.material,r.colour,r.partWeight,r.runnerWeight,r.requiredQty,r.requiredKg,r.mainMatName||'',r.mainKg,r.rpMatName||'',r.rpKg,r.otherMatName||'',r.otherKg,r.insertReq,r.insertType,r.insertQty,r.ringReq,r.ringType,r.ringQty,r.chloroformReq,r.chloroformQty,r.mouldAvail,r.cardboard,r.polythene,r.tape,r.sticker,r.qtyBox,r.remarks,r.preparedBy]));let csv=rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='BOM_Dashboard.csv';a.click()}
+refreshSearch();renderBOM();renderDeptRequirement();calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aqua Plastics - PM Sheet A4 Final</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef3f7;color:#111}
+.top{background:#075f8f;color:#fff;padding:8px 12px;display:flex;gap:10px;align-items:end;flex-wrap:wrap;position:sticky;top:0;z-index:50}
+.top h2{margin:0 12px 0 0;font-size:18px}.field{display:flex;flex-direction:column;font-size:12px;font-weight:bold}
+select,input,textarea{padding:6px;border:1px solid #555;border-radius:3px;background:white}select,input{min-width:145px}button{padding:7px 11px;border:0;border-radius:4px;background:#12863f;color:white;font-weight:bold;cursor:pointer}.btnPrint{background:#0b76bd}.btnClear{background:#c62828}.btnBlue{background:#064b78}.btnGrey{background:#555}
+.wrap{max-width:1500px;margin:auto;padding:8px}.sheet{background:#fff;border:1px solid #777;padding:5px;overflow:auto}.pm{border-collapse:collapse;width:100%;min-width:1420px;table-layout:fixed;background:white}.pm td,.pm th{border:1px solid #000;padding:2px;text-align:center;font-size:10.5px;height:22px;vertical-align:middle}.pm .title{font-size:17px;font-weight:bold}.pm .form{font-weight:bold;white-space:pre-line}.pm .head{background:#cfe8f7;font-weight:bold}.pm .blue{background:#cfe8f7;font-weight:bold}.pm .left{text-align:left}.pm .sino{width:42px}.pm .param{width:330px}.pm .freq{width:78px}.pm .day{width:31px}.cell{cursor:pointer;font-weight:bold;white-space:pre-line}.okCell{background:#d9f7df!important;color:#075c28}.notokCell{background:#ffdada!important;color:#b00000}.naCell{background:#edf2f7!important;color:#334}.leaveCell{background:#fff0c2!important;color:#7a5200}.planCell{background:#fff6d8;font-weight:bold}.donePlan{background:#c9f7d5!important;color:#064d21;font-weight:bold}.sun{background:#fde9e5!important;color:#c01818!important;font-weight:bold}.blocked{background:#fff;color:#111}.paramClick{cursor:pointer}.paramClick:hover{background:#eaf5ff}.photoDot{font-size:9px;color:#064b78;font-weight:bold}.historyBox{margin-top:8px;background:white;border:1px solid #777;padding:8px}.historyBox h3{margin:0 0 8px;color:#064b78}.histControls{display:grid;grid-template-columns:170px 230px 1fr 90px;gap:10px;align-items:end}.histTable{width:100%;border-collapse:collapse;margin-top:8px}.histTable th,.histTable td{border:1px solid #555;padding:8px;font-size:13px;vertical-align:top;line-height:1.35}.histTable td:nth-child(4){min-height:58px;white-space:pre-wrap;text-align:left}.histTable th{background:#cfe8f7}.modalBg{display:none;position:fixed;inset:0;background:#0008;z-index:100;align-items:center;justify-content:center;padding:15px}.modal{background:#fff;border-radius:8px;max-width:560px;width:100%;padding:14px;border:2px solid #064b78}.modal h3{margin:0 0 10px;color:#064b78}.modalGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modal label{font-weight:bold;font-size:12px;display:block;margin-bottom:4px}.modal input,.modal select,.modal textarea{width:100%;min-width:0}.modal textarea{min-height:70px}.previewImg{max-width:100%;max-height:160px;border:1px solid #aaa;margin-top:6px}.actions{text-align:right;margin-top:12px}.statusPill{display:inline-block;border-radius:10px;padding:2px 6px;font-size:10px;font-weight:bold}.pillOK{background:#d9f7df;color:#075c28}.pillNO{background:#ffdada;color:#b00000}.noPrint{}
+@page{size:A4 landscape;margin:4mm}
+@media print{
+  .noPrint,.top,.modalBg,.historyBox button,.histControls{display:none!important}
+  body.printMain .historyBox{display:none!important}
+  body.printHist .sheet{display:none!important}
+  body{background:white;margin:0;color:#000}.wrap{padding:0;max-width:none}.sheet{border:0;padding:0;overflow:visible}.pm{min-width:0;width:100%;height:auto;page-break-inside:avoid}.pm td,.pm th{font-size:8.8px;padding:1px;height:16px;line-height:1.15;border:1.2px solid #000}.pm .title{font-size:13.5px}.pm .form{font-size:8.5px}.pm .param{width:250px}.pm .freq{width:54px}.pm .sino{width:30px}.pm .day{width:auto}.historyBox{border:2px solid #000;margin-top:0;padding:5mm;page-break-inside:avoid}.historyBox h3{font-size:16px;margin-bottom:8px;color:#000}.histTable th,.histTable td{font-size:12px;padding:7px;border:1.3px solid #000;line-height:1.35}.histTable th{background:#ddd!important}.histTable td:nth-child(4){min-height:70px;white-space:pre-wrap}.statusPill{border:1px solid #000}
+}
+@media(max-width:900px){.histControls{grid-template-columns:1fr}.top{position:static}.modalGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top noPrint">
+  <h2>Aqua Plastics - PM Sheet</h2>
+  <div class="field"><label>Machine Select</label><select id="machine" onchange="loadSheet()"></select></div>
+  <div class="field"><label>Year</label><select id="year" onchange="loadSheet()"></select></div>
+  <div class="field"><label>Main Doc No</label><input id="mainDoc" value="MF/R/03 0/04.08.22" oninput="saveDocNos();render()"></div>
+  <div class="field"><label>History Doc No</label><input id="histDoc" value="MF/R/04 1/20.2.24" oninput="saveDocNos();renderHistory()"></div>
+  <button onclick="saveSheet()">Save</button>
+  <button class="btnPrint" onclick="printMain()">Print Main Page</button>
+  <button class="btnPrint" onclick="printHistoryPage()">Print History Page</button>
+  <button class="btnClear" onclick="clearThis()">Clear This Machine-Year</button>
+</div>
+<div class="wrap">
+  <div class="sheet"><table class="pm" id="pmTable"></table></div>
+  <div class="historyBox">
+    <h3 id="histTitle">History - MF/R/04 1/20.2.24</h3>
+    <div class="histControls noPrint">
+      <div><label>Date</label><input type="date" id="histDate"></div>
+      <div><label>Type</label><select id="histType"><option>Monthly Maintenance</option><option>Yearly Maintenance</option><option>Machine Service</option></select></div>
+      <div><label>Remarks</label><textarea id="histRemarks" placeholder="Remarks enter pannunga" style="min-height:76px;width:100%;min-width:0;resize:vertical"></textarea></div>
+      <button onclick="addHistory()">Save</button>
+    </div>
+    <table class="histTable"><thead><tr><th style="width:45px">S.No</th><th style="width:130px">Date</th><th style="width:190px">Type</th><th>Remarks</th><th class="noPrint" style="width:80px">Action</th></tr></thead><tbody id="histBody"></tbody></table>
+  </div>
+</div>
+<div class="modalBg" id="paramModal">
+ <div class="modal">
+  <h3 id="modalTitle">Parameter Details</h3>
+  <div class="modalGrid">
+    <div><label>Status</label><select id="pStatus"><option value="">Select</option><option>OK</option><option>NOT OK</option></select></div>
+    <div><label>Date</label><input type="date" id="pDate"></div>
+    <div style="grid-column:1/3"><label>Specification</label><input id="pSpec" placeholder="Example: Oil level full / Pressure 4.5 bar"></div>
+    <div style="grid-column:1/3"><label>Reference Photo</label><input type="file" id="pPhoto" accept="image/*" onchange="previewPhoto()"><img id="pImg" class="previewImg" style="display:none"></div>
+    <div style="grid-column:1/3"><label>Remarks</label><textarea id="pRemarks" placeholder="Remarks"></textarea></div>
+  </div>
+  <div class="actions"><button class="btnGrey" onclick="closeParam()">Cancel</button><button onclick="saveParam()">Save</button></div>
+ </div>
+</div>
+<script>
+const machines=[
+['AIMM002','SHUENN JANN MACHINARY 120T'],['AIMM005','NINGBO HWAMDA MACHINARY 88T'],['AIMM007','FERROMATIC MILACRON 80T'],['AIMM008','ENGEL 80T'],['AIMM009','FERROMATIC MILACRON HYDRO SERVO 100T'],['AIMM010','FERROMATIC MILACRON NOVA SERVO 150T'],['AIMM011','FERROMATIC MILACRON NOVA SERVO 110T - I'],['AIMM012','FERROMATIC MILACRON NOVA SERVO 110T - II'],['AIMM013','FERROMATIC MILACRON NOVA SERVO 200T'],['AIMM014','ENGEL 100 e-mac'],['AIMM015','TKC-85 VERTICAL'],['AIMM016','ENGEL 50 TECH PRO'],['AIMM017','ENGEL 120 TECH PRO'],['AIMM018','SPARE MACHINE 1'],['AIMM019','SPARE MACHINE 2']
+];
+const params=[
+['1','Check lubrication system.','DAILY'],['2','Check hydraulic oil level.','DAILY'],['3','Check all limit switches.','DAILY'],['4','Check for oil and water leakage.','DAILY'],['5','Test all alarm systems.','DAILY'],['6','Check thermocouple for breakage or loosening.','WEEKLY'],['7','Check hopper temperature and magnet condition.','WEEKLY'],['8','Check attachment of machine accessories and all sensors.','MONTHLY'],['9','Check strain rod and ejection plate guide for scoring or damage.','MONTHLY'],['10','Check motor and cooling fan.','3MONTH'],['11','Check machine parameter settings and setting instructions.','YEARLY'],['12','Check all hydraulic line pressure settings.','YEARLY']
+];
+const months=['AUG','SEP','OCT','NOV','DEC','JAN','FEB','MAR','APR','MAY','JUN','JULY'];
+let data={top:{},daily:{},plan:{},param:{},history:[],remarks:''};
+let currentParam=null;
+function init(){
+ const ms=document.getElementById('machine'); machines.forEach(m=>ms.innerHTML+=`<option value="${m[0]}">${m[0]} - ${m[1]}</option>`);
+ const ys=document.getElementById('year'); const cy=new Date().getFullYear(); for(let y=cy-2;y<=cy+3;y++)ys.innerHTML+=`<option value="${y}">${y} TO ${y+1}</option>`; ys.value=cy;
+ const q=new URLSearchParams(location.search).get('machine'); if(q&&machines.some(m=>m[0]===q))ms.value=q; document.getElementById('histDate').valueAsDate=new Date(); loadDocNos(); loadSheet();
+}
+function key(){return 'aqua_pm_a4_param_final_'+document.getElementById('machine').value+'_'+document.getElementById('year').value}
+function desc(){let m=machines.find(x=>x[0]===document.getElementById('machine').value);return m?m[1]:''}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function loadDocNos(){document.getElementById('mainDoc').value=localStorage.getItem('aqua_pm_main_doc_no')||'MF/R/03 0/04.08.22';document.getElementById('histDoc').value=localStorage.getItem('aqua_pm_hist_doc_no')||'MF/R/04 1/20.2.24'}
+function saveDocNos(){localStorage.setItem('aqua_pm_main_doc_no',document.getElementById('mainDoc').value);localStorage.setItem('aqua_pm_hist_doc_no',document.getElementById('histDoc').value)}
+function printMain(){document.body.classList.add('printMain');document.body.classList.remove('printHist');window.print();setTimeout(()=>document.body.classList.remove('printMain'),500)}
+function printHistoryPage(){document.body.classList.add('printHist');document.body.classList.remove('printMain');window.print();setTimeout(()=>document.body.classList.remove('printHist'),500)}
+function loadSheet(){data=JSON.parse(localStorage.getItem(key())||'{"top":{},"daily":{},"plan":{},"param":{},"history":[],"remarks":""}'); if(!data.param)data.param={}; if(!data.history)data.history=[]; render(); renderHistory();}
+function saveSheet(){localStorage.setItem(key(),JSON.stringify(data)); alert('Saved')}
+function autoSave(){localStorage.setItem(key(),JSON.stringify(data));}
+function cls(v){return v==='✓'?'okCell':(v==='N/A'?'naCell':(v==='L'?'leaveCell':''))}
+function topToggle(k){let v=data.top[k]||'';data.top[k]=v===''?'✓':(v==='✓'?'N/A':'');autoSave();render()}
+function topCellClick(k,freq){
+ if(freq==='MONTHLY'){
+   let old=data.top[k]||'';
+   let d=prompt('Monthly maintenance date enter pannunga (Example: 08-06-2026)', old);
+   if(d===null)return;
+   d=d.trim();
+   if(d==='') delete data.top[k]; else data.top[k]=d;
+   autoSave();render();return;
+ }
+ topToggle(k);
+}
+function dayToggle(k){let v=data.daily[k]||'';data.daily[k]=v===''?'✓':(v==='✓'?'N/A':(v==='N/A'?'L':''));autoSave();render()}
+function plannedMark(freq,mi){ if(freq==='3MONTH') return [0,3,6,9].includes(mi)?'M':''; if(freq==='YEARLY') return mi===11?'Y':''; return ''; }
+function planClick(k,mark){let old=data.plan[k]||'';let d=prompt(mark+' planned completed date enter pannunga (Example: 08-06-2026)',old); if(d===null)return; d=d.trim(); if(d==='')delete data.plan[k]; else data.plan[k]=d; autoSave(); render();}
+function weekNum(d){ if(d<=7)return 'I'; if(d<=14)return 'II'; if(d<=21)return 'III'; return 'IV'; }
+function openParam(i){currentParam=i; const p=params[i]; const r=data.param[i]||{}; document.getElementById('modalTitle').innerText=p[0]+'. '+p[1]; document.getElementById('pStatus').value=r.status||''; document.getElementById('pDate').value=r.date||new Date().toISOString().slice(0,10); document.getElementById('pSpec').value=r.spec||''; document.getElementById('pRemarks').value=r.remarks||''; document.getElementById('pPhoto').value=''; const img=document.getElementById('pImg'); if(r.photo){img.src=r.photo;img.style.display='block'}else{img.style.display='none';img.src=''} document.getElementById('paramModal').style.display='flex';}
+function closeParam(){document.getElementById('paramModal').style.display='none';currentParam=null;}
+function previewPhoto(){const f=document.getElementById('pPhoto').files[0]; if(!f)return; const reader=new FileReader(); reader.onload=e=>{document.getElementById('pImg').src=e.target.result;document.getElementById('pImg').style.display='block'}; reader.readAsDataURL(f);}
+function saveParam(){if(currentParam===null)return; data.param[currentParam]={status:document.getElementById('pStatus').value,date:document.getElementById('pDate').value,spec:document.getElementById('pSpec').value.trim(),remarks:document.getElementById('pRemarks').value.trim(),photo:document.getElementById('pImg').src||''}; autoSave(); closeParam(); render();}
+function paramBadge(i){const r=data.param[i]; if(!r||!r.status)return ''; const c=r.status==='OK'?'pillOK':'pillNO'; return `<br><span class="statusPill ${c}">${r.status}</span>${r.photo?'<span class="photoDot"> 📷</span>':''}`;}
+function render(){
+ const yr=Number(document.getElementById('year').value); let html='';
+ html+=`<tr><td colspan="41" class="title">PREVENTIVE MAINTENANCE PLAN CUM REPORT-${yr} TO ${yr+1}</td><td colspan="3" class="form">${esc(document.getElementById('mainDoc').value)}</td></tr>`;
+ html+=`<tr><td colspan="15" class="left"><b>MACHINE NO:</b> ${document.getElementById('machine').value}</td><td colspan="29" class="left"><b>MACHINE DESCRIPTION:</b> ${desc()}</td></tr>`;
+ html+='<tr class="head"><td class="sino">SI.NO</td><td colspan="9" class="param">PARAMETERS</td><td colspan="2" class="freq">FREQUENCY</td>'; months.forEach(m=>html+=`<td colspan="2">${m}</td>`); html+='<td colspan="8">YEARLY</td></tr>';
+ params.forEach((p,i)=>{html+=`<tr><td>${p[0]}</td><td colspan="9" class="left paramClick" onclick="openParam(${i})">${p[1]}${paramBadge(i)}</td><td colspan="2">${p[2]}</td>`; months.forEach((m,mi)=>{let k=i+'_'+m;let mark=plannedMark(p[2],mi); if(mark){let d=data.plan[k]||'';html+=`<td colspan="2" class="cell ${d?'donePlan':'planCell'}" onclick="planClick('${k}','${mark}')">${d?mark+'\n'+d:mark}</td>`}else{let v=data.top[k]||'';let monthlyCls=(p[2]==='MONTHLY'&&v)?'donePlan':cls(v);html+=`<td colspan="2" class="cell ${monthlyCls}" onclick="topCellClick('${k}','${p[2]}')">${v}</td>`}}); html+='<td colspan="8"></td></tr>';});
+ html+='<tr class="blue"><td>MONTH</td>'; for(let d=1;d<=31;d++)html+=`<td class="day">${d}</td>`; html+='<td colspan="3">1</td><td colspan="3">2</td><td colspan="3">3</td><td colspan="3">4</td></tr>';
+ months.forEach((m,mi)=>{html+=`<tr><td class="blue"><b>${m}</b></td>`; for(let d=1;d<=31;d++){let k=m+'_'+d;let v=data.daily[k]||''; let sun=(new Date(mi<5?yr:yr+1, monthIndex(m), d).getDay()===0); html+=`<td class="cell ${cls(v)} ${sun?'sun':''}" onclick="dayToggle('${k}')">${v}</td>`;} for(let w=1;w<=4;w++){let k='W_'+m+'_'+w; let val=data.plan[k]||''; html+=`<td colspan="3" class="cell ${val?'donePlan':'planCell'}" onclick="weekDate('${k}')">${val||''}</td>`;} html+='</tr>';});
+ html+=`<tr><td colspan="10" class="left"><b>REMARKS:</b></td><td colspan="34" class="left"><input style="width:99%;border:0;min-width:0" value="${(data.remarks||'').replace(/"/g,'&quot;')}" oninput="data.remarks=this.value;autoSave()" placeholder="Remarks enter pannunga"></td></tr>`;
+ document.getElementById('pmTable').innerHTML=html;
+}
+function monthIndex(m){return {'JAN':0,'FEB':1,'MAR':2,'APR':3,'MAY':4,'JUN':5,'JULY':6,'AUG':7,'SEP':8,'OCT':9,'NOV':10,'DEC':11}[m]}
+function weekDate(k){let old=data.plan[k]||'';let d=prompt('Date enter pannunga (Example: 08-06-2026)',old); if(d===null)return; d=d.trim(); if(d==='')delete data.plan[k]; else data.plan[k]=d; autoSave(); render();}
+function addHistory(){let h={date:document.getElementById('histDate').value,type:document.getElementById('histType').value,remarks:document.getElementById('histRemarks').value.trim()}; if(!h.date||!h.remarks){alert('Date and remarks mandatory');return} data.history.unshift(h); document.getElementById('histRemarks').value=''; autoSave(); renderHistory();}
+function delHistory(i){if(confirm('Delete history?')){data.history.splice(i,1);autoSave();renderHistory();}}
+function renderHistory(){document.getElementById('histTitle').innerText='History - '+(document.getElementById('histDoc').value||'MF/R/04 1/20.2.24'); const b=document.getElementById('histBody'); if(!data.history.length){b.innerHTML='<tr><td colspan="5">No history</td></tr>';return} b.innerHTML=''; data.history.forEach((h,i)=>b.innerHTML+=`<tr><td>${i+1}</td><td>${esc(h.date)}</td><td>${esc(h.type)}</td><td>${esc(h.remarks)}</td><td class="noPrint"><button class="btnClear" onclick="delHistory(${i})">Delete</button></td></tr>`)}
+function clearThis(){if(confirm('Clear this machine-year sheet?')){localStorage.removeItem(key());loadSheet()}}
+init();
+</script>
+</body>
+</html>

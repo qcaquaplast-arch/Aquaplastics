@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQ Production Plan - 3 Plan Select</title>
+<style>
+:root{--bg:#eef6ff;--card:#fff;--ink:#0f172a;--muted:#64748b;--blue:#1d4ed8;--teal:#0f766e;--green:#16a34a;--red:#dc2626;--amber:#d97706;--violet:#7c3aed;--line:#dbe3ef}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,#dff3ff,#f8fafc 360px);color:var(--ink)}
+header{background:linear-gradient(135deg,#0f766e,#155e75,#1d4ed8);color:#fff;padding:16px 20px;position:sticky;top:0;z-index:20;box-shadow:0 5px 16px #0002}header h1{margin:0;font-size:23px}header p{margin:5px 0 0;font-size:13px;opacity:.93}
+main{max-width:1550px;margin:auto;padding:15px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{border:0;border-radius:12px;padding:10px 15px;font-weight:900;background:#e2e8f0;color:#0f172a;cursor:pointer}.tab.active{background:linear-gradient(135deg,#0f766e,#1d4ed8);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px #20304012}.card h2{font-size:19px;margin:0 0 14px;border-left:6px solid var(--blue);padding-left:10px}.row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.row2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{font-size:13px;color:#334155;font-weight:900;display:block;margin-bottom:6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;font-size:15px}input:focus,select:focus,textarea:focus{outline:none;border-color:#1d4ed8;box-shadow:0 0 0 3px #1d4ed822}
+button{border:0;border-radius:11px;padding:11px 14px;font-weight:900;cursor:pointer;background:var(--blue);color:#fff}button.green{background:var(--green)}button.red{background:var(--red)}button.amber{background:var(--amber)}button.dark{background:#475569}button.light{background:#e2e8f0;color:#0f172a}.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}.plan-entry{border:1px solid #bfdbfe;border-radius:18px;padding:16px;min-height:285px}.plan-entry:nth-child(1){background:linear-gradient(135deg,#eff6ff,#ecfeff)}.plan-entry:nth-child(2){background:linear-gradient(135deg,#f0fdf4,#ecfeff)}.plan-entry:nth-child(3){background:linear-gradient(135deg,#faf5ff,#fdf2f8)}.plan-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.plan-head b{font-size:18px}.slot-pill{border-radius:999px;padding:5px 10px;font-size:12px;font-weight:900}.run{background:#dcfce7;color:#166534}.p1{background:#dbeafe;color:#1e40af}.p2{background:#f5f3ff;color:#6d28d9}.none{background:#e2e8f0;color:#475569}.done{background:#dcfce7;color:#166534}.open{background:#e0f2fe;color:#075985}.bal{background:#fef3c7;color:#92400e}.extra{background:#fee2e2;color:#991b1b}.small{font-size:12px;color:var(--muted)}.hide{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.kpi{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:13px}.kpi small{font-size:11px;color:var(--muted);font-weight:900;text-transform:uppercase}.kpi b{display:block;font-size:26px;color:#1d4ed8;margin-top:6px}.kpi.green b{color:#16a34a}.kpi.amber b{color:#d97706}.kpi.red b{color:#dc2626}.kpi.violet b{color:#7c3aed}
+.machine-card{display:grid;grid-template-columns:160px 1fr 1fr 1fr;gap:10px;border:1px solid #dbeafe;border-radius:17px;padding:10px;margin-bottom:10px;background:#fff}.machine-name{font-weight:900;background:#eff6ff;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;text-align:center}.mini-plan{border-radius:12px;padding:10px;border:1px solid #dbeafe;min-height:92px}.mini-plan.running{background:#f0fdf4}.mini-plan.plan1{background:#eff6ff}.mini-plan.plan2{background:#faf5ff}.mini-plan b{display:block;font-size:13px}.mini-plan span{font-size:12px;color:#475569}.progress{height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:7px}.bar{height:100%;background:linear-gradient(90deg,#1d4ed8,#0f766e);border-radius:999px}
+.tablewrap{overflow:auto;max-height:570px;border:1px solid var(--line);border-radius:14px;background:#fff}table{width:100%;border-collapse:separate;border-spacing:0;min-width:1150px}th,td{border-bottom:1px solid #e5edf7;border-right:1px solid #e5edf7;padding:8px 9px;text-align:left;vertical-align:top;font-size:12.5px}th{position:sticky;top:0;z-index:2;background:#0f766e;color:#fff}tbody tr:nth-child(even){background:#f8fafc}.pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:900}
+@media(max-width:1050px){.row,.row2,.row3,.kpis,.plan-grid{grid-template-columns:1fr 1fr}.machine-card{grid-template-columns:1fr}}@media(max-width:700px){.row,.row2,.row3,.kpis,.plan-grid{grid-template-columns:1fr}main{padding:10px}}
+@media print{header,.tabs,.no-print,.btns{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;border:0;margin:0;padding:8px}.tablewrap{max-height:none;overflow:visible;border:0}th{position:static}table{min-width:0}th,td{border:1px solid #000;font-size:10px;padding:5px}@page{size:A4 landscape;margin:6mm}}
+</style>
+</head>
+<body>
+<header><h1>AQ Production Plan Dashboard</h1><p>3 plan entry • Running / Plan-1 / Plan-2 selection • Daily produced qty • Extra qty auto • Completed details</p></header>
+<main>
+<div class="tabs no-print">
+ <button class="tab active" onclick="showTab('entry',this)">📝 Plan Entry</button>
+ <button class="tab" onclick="showTab('dash',this)">📊 Dashboard</button>
+ <button class="tab" onclick="showTab('completed',this)">✅ Completed Details</button>
+ <button class="tab" onclick="showTab('history',this)">📁 Plan History</button>
+</div>
+
+<section id="entryTab">
+ <div class="card">
+  <h2>Plan Entry - 3 Plans</h2>
+  <div class="row">
+   <div><label>Plan Date</label><input type="date" id="pDate"></div>
+   <div><label>Machine Name</label><input id="machine" list="machineList" placeholder="Eg: AIMM010 / 150T"><datalist id="machineList"></datalist></div>
+   <div><label>Prepared By</label><input id="preparedBy" placeholder="Name"></div>
+   <div><label>Common Remarks</label><input id="commonRemarks" placeholder="Optional"></div>
+  </div>
+  <div class="plan-grid">
+   <div class="plan-entry">
+    <div class="plan-head"><b>Plan A</b><span class="slot-pill none" id="badgeA">Select Slot</span></div>
+    <label>Plan Slot</label><select id="slotA" onchange="syncBadges()"><option value="">Not Used</option><option value="RUNNING">Running Plan</option><option value="PLAN1">Plan-1</option><option value="PLAN2">Plan-2</option></select>
+    <label style="margin-top:10px">Material Name</label><input id="matA" placeholder="Material name">
+    <label style="margin-top:10px">Part Name</label><input id="partA" placeholder="Part name">
+    <label style="margin-top:10px">Required Qty</label><input type="number" id="qtyA" min="0" placeholder="Qty">
+   </div>
+   <div class="plan-entry">
+    <div class="plan-head"><b>Plan B</b><span class="slot-pill none" id="badgeB">Select Slot</span></div>
+    <label>Plan Slot</label><select id="slotB" onchange="syncBadges()"><option value="">Not Used</option><option value="RUNNING">Running Plan</option><option value="PLAN1">Plan-1</option><option value="PLAN2">Plan-2</option></select>
+    <label style="margin-top:10px">Material Name</label><input id="matB" placeholder="Material name">
+    <label style="margin-top:10px">Part Name</label><input id="partB" placeholder="Part name">
+    <label style="margin-top:10px">Required Qty</label><input type="number" id="qtyB" min="0" placeholder="Qty">
+   </div>
+   <div class="plan-entry">
+    <div class="plan-head"><b>Plan C</b><span class="slot-pill none" id="badgeC">Select Slot</span></div>
+    <label>Plan Slot</label><select id="slotC" onchange="syncBadges()"><option value="">Not Used</option><option value="RUNNING">Running Plan</option><option value="PLAN1">Plan-1</option><option value="PLAN2">Plan-2</option></select>
+    <label style="margin-top:10px">Material Name</label><input id="matC" placeholder="Material name">
+    <label style="margin-top:10px">Part Name</label><input id="partC" placeholder="Part name">
+    <label style="margin-top:10px">Required Qty</label><input type="number" id="qtyC" min="0" placeholder="Qty">
+   </div>
+  </div>
+  <div class="btns"><button class="green" onclick="saveThreePlans()">💾 Save 3 Plans</button><button class="light" onclick="clearEntry()">Clear</button></div>
+ </div>
+ <div class="card">
+  <h2>Daily Produced Qty Update</h2>
+  <div class="row">
+   <div><label>Select Plan</label><select id="updatePlanSelect" onchange="fillUpdateInfo()"><option value="">-- Select Plan --</option></select></div>
+   <div><label>Produced Date</label><input type="date" id="prodDate"></div>
+   <div><label>Produced Qty</label><input type="number" id="producedQty" min="0" placeholder="Today produced qty"></div>
+   <div><label>Status</label><select id="prodStatus"><option>Running</option><option>Completed</option><option>Hold</option></select></div>
+  </div>
+  <div class="row2" style="margin-top:10px"><div><label>Remarks</label><input id="prodRemarks" placeholder="Optional"></div><div id="updateInfo" class="small" style="padding:12px;background:#f8fafc;border:1px solid #dbeafe;border-radius:12px"></div></div>
+  <div class="btns"><button onclick="updateProduced()">✅ Save Produced Qty</button><button class="amber" onclick="completePlan()">Mark Completed</button></div>
+ </div>
+</section>
+
+<section id="dashTab" class="hide">
+ <div class="card no-print"><h2>Dashboard Filter</h2><div class="row"><div><label>Date</label><input type="date" id="fDate" onchange="renderAll()"></div><div><label>Machine</label><input id="fMachine" placeholder="Machine search" oninput="renderAll()"></div><div><label>Plan Type</label><select id="fSlot" onchange="renderAll()"><option value="">All Plans</option><option value="RUNNING">Running Plan</option><option value="PLAN1">Plan-1</option><option value="PLAN2">Plan-2</option></select></div><div><label>Part / Material</label><input id="fText" placeholder="Search" oninput="renderAll()"></div></div></div>
+ <div class="kpis" style="margin-bottom:14px"><div class="kpi"><small>Total Plans</small><b id="kPlans">0</b></div><div class="kpi green"><small>Completed</small><b id="kCompleted">0</b></div><div class="kpi amber"><small>Balance Qty</small><b id="kBalance">0</b></div><div class="kpi red"><small>Extra Qty</small><b id="kExtra">0</b></div><div class="kpi violet"><small>Produced Qty</small><b id="kProduced">0</b></div></div>
+ <div class="card"><h2>Machine Wise Running / Plan-1 / Plan-2</h2><div id="machineCards"></div></div>
+ <div class="card"><h2>Plan List</h2><div class="tablewrap"><table id="planTable"><thead><tr><th>Date</th><th>Machine</th><th>Slot</th><th>Material</th><th>Part Name</th><th>Required</th><th>Produced</th><th>Balance</th><th>Extra</th><th>Status</th><th class="no-print">Action</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section id="completedTab" class="hide">
+ <div class="card no-print"><h2>Completed Filter</h2><div class="row3"><div><label>Date</label><input type="date" id="cDate" onchange="renderCompleted()"></div><div><label>Machine</label><input id="cMachine" oninput="renderCompleted()" placeholder="Machine"></div><div><label>Search</label><input id="cText" oninput="renderCompleted()" placeholder="Part / Material"></div></div></div>
+ <div class="card"><h2>Completed Plan Details</h2><div class="tablewrap"><table id="completedTable"><thead><tr><th>Completed Date</th><th>Plan Date</th><th>Machine</th><th>Slot</th><th>Material</th><th>Part Name</th><th>Required</th><th>Produced</th><th>Extra</th><th>Remarks</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section id="historyTab" class="hide">
+ <div class="card no-print"><h2>Plan History Filter</h2><div class="row"><div><label>From Date</label><input type="date" id="hFrom" onchange="renderHistory()"></div><div><label>To Date</label><input type="date" id="hTo" onchange="renderHistory()"></div><div><label>Machine</label><input id="hMachine" oninput="renderHistory()" placeholder="Machine"></div><div><label>Search</label><input id="hText" oninput="renderHistory()" placeholder="Part / Material"></div></div><div class="btns"><button onclick="printHistory()">🖨️ Print History</button><button class="light" onclick="exportCSV()">Export CSV</button><button class="red" onclick="deleteSelectedHistory()">Delete Selected</button><button class="light" onclick="toggleAllHistory(this)">Select All</button></div></div>
+ <div class="card"><h2>Future / Previous Machine Plan History</h2><div class="tablewrap"><table id="historyTable"><thead><tr><th class="no-print">Select</th><th>Plan Date</th><th>Machine</th><th>Slot</th><th>Material</th><th>Part Name</th><th>Required Qty</th><th>Produced Qty</th><th>Balance</th><th>Extra</th><th>Status</th><th>Updated</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+</main>
+<script>
+const machines=['AIMM002 - 120T','AIMM005 - 88T','AIMM007 - 80T','AIMM008 - 80T','AIMM009 - 100T','AIMM010 - 150T','AIMM011 - 110T','AIMM012 - 110T','AIMM013 - 200T','AIMM014 - 100T','AIMM015 - 85T','AIMM016 - 50T','AIMM017 - 120T','AIMM018'];
+const KEY='aq_prod_plan_3plan_select_v1';let plans=JSON.parse(localStorage.getItem(KEY)||'[]');
+function today(){return new Date().toISOString().slice(0,10)}function n(v){return Number(v)||0}function s(v){return String(v||'').trim()}function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}function save(){localStorage.setItem(KEY,JSON.stringify(plans))}
+function slotText(v){return v==='RUNNING'?'Running Plan':(v==='PLAN1'?'Plan-1':(v==='PLAN2'?'Plan-2':'-'))}function slotClass(v){return v==='RUNNING'?'run':(v==='PLAN1'?'p1':(v==='PLAN2'?'p2':'none'))}
+function calc(p){p.required=n(p.required);p.produced=n(p.produced);p.balance=Math.max(p.required-p.produced,0);p.extra=Math.max(p.produced-p.required,0);if(p.produced>=p.required&&p.required>0)p.status='Completed';else if(!p.status||p.status==='Completed')p.status='Running';return p}
+function showTab(id,btn){['entry','dash','completed','history'].forEach(x=>document.getElementById(x+'Tab').classList.toggle('hide',x!==id));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAll()}
+function init(){let dl=machineList;machines.forEach(m=>{let o=document.createElement('option');o.value=m;dl.appendChild(o)});pDate.value=today();prodDate.value=today();fDate.value=today();syncBadges();renderAll()}
+function syncBadges(){['A','B','C'].forEach(x=>{let v=document.getElementById('slot'+x).value,b=document.getElementById('badge'+x);b.className='slot-pill '+slotClass(v);b.textContent=v?slotText(v):'Not Used'})}
+function clearEntry(){['machine','preparedBy','commonRemarks','slotA','slotB','slotC','matA','matB','matC','partA','partB','partC','qtyA','qtyB','qtyC'].forEach(id=>document.getElementById(id).value='');pDate.value=today();syncBadges()}
+function planObj(x){return {slot:document.getElementById('slot'+x).value,material:s(document.getElementById('mat'+x).value),part:s(document.getElementById('part'+x).value),required:n(document.getElementById('qty'+x).value)}}
+function saveThreePlans(){let date=pDate.value||today(), mach=s(machine.value); if(!mach){alert('Please enter Machine Name.');return}let items=['A','B','C'].map(planObj).filter(p=>p.slot||p.material||p.part||p.required); if(!items.length){alert('Please enter at least one plan.');return}
+ for(const p of items){
+   if(!p.slot){alert('Please select the plan slot.');return}
+   if(p.slot==='RUNNING' && (!p.material || !p.part || !p.required)){
+     alert('Running Plan requires Material Name, Part Name and Required Qty.');return
+   }
+ }
+ let slots=items.map(p=>p.slot).filter(Boolean); if(new Set(slots).size!==slots.length){alert('Duplicate slot not allowed. Please select Running / Plan-1 / Plan-2 only once.');return}
+ if(!confirm('Existing open plans for the same Date + Machine will be replaced. Continue?'))return; plans=plans.filter(p=>!(p.date===date&&p.machine===mach&&p.status!=='Completed'));
+ items.forEach(p=>plans.push(calc({id:uid(),date,machine:mach,slot:p.slot,material:p.material||'-',part:p.part||'-',required:p.required||0,produced:0,balance:p.required||0,extra:0,status:'Running',preparedBy:s(preparedBy.value),remarks:s(commonRemarks.value),updated:new Date().toLocaleString()})));
+ save();clearEntry();renderAll();alert('Plans saved successfully.')}
+function refreshUpdateSelect(){updatePlanSelect.innerHTML='<option value="">-- Select Plan --</option>';plans.filter(p=>p.status!=='Completed').sort((a,b)=>(a.date+a.machine+a.slot).localeCompare(b.date+b.machine+b.slot)).forEach(p=>{p=calc(p);let o=document.createElement('option');o.value=p.id;o.textContent=`${p.date} | ${p.machine} | ${slotText(p.slot)} | ${p.part} | Bal:${p.balance}`;updatePlanSelect.appendChild(o)})}
+function fillUpdateInfo(){let p=plans.find(x=>x.id===updatePlanSelect.value);if(!p){updateInfo.innerHTML='';return}p=calc(p);updateInfo.innerHTML=`<b>${p.machine}</b><br>${slotText(p.slot)} | ${p.part}<br>Required: ${p.required} | Produced: ${p.produced} | Balance: ${p.balance} | Extra: ${p.extra}`}
+function updateProduced(){let p=plans.find(x=>x.id===updatePlanSelect.value);if(!p){alert('Please select a plan.');return}let add=n(producedQty.value);if(add<=0){alert('Please enter produced qty.');return}p.produced=n(p.produced)+add;p.prodDate=prodDate.value||today();p.prodRemarks=s(prodRemarks.value);if(prodStatus.value==='Completed')p.status='Completed';else if(prodStatus.value==='Hold')p.status='Hold';p.updated=new Date().toLocaleString();calc(p);save();producedQty.value='';prodRemarks.value='';renderAll();fillUpdateInfo();alert('Produced qty updated successfully.')}
+function completePlan(){let p=plans.find(x=>x.id===updatePlanSelect.value);if(!p){alert('Please select a plan.');return}p.status='Completed';p.prodDate=prodDate.value||today();p.updated=new Date().toLocaleString();calc(p);save();renderAll();fillUpdateInfo();alert('Plan completed and moved to Completed Details.')}
+function editPlan(id){let p=plans.find(x=>x.id===id);if(!p)return;pDate.value=p.date;machine.value=p.machine;preparedBy.value=p.preparedBy||'';commonRemarks.value=p.remarks||'';['A','B','C'].forEach(x=>{document.getElementById('slot'+x).value='';document.getElementById('mat'+x).value='';document.getElementById('part'+x).value='';document.getElementById('qty'+x).value='' });let letter=p.slot==='RUNNING'?'A':(p.slot==='PLAN1'?'B':'C');document.getElementById('slot'+letter).value=p.slot;document.getElementById('mat'+letter).value=p.material;document.getElementById('part'+letter).value=p.part;document.getElementById('qty'+letter).value=p.required;syncBadges();document.querySelector('.tab').click();window.scrollTo({top:0,behavior:'smooth'});}
+function delPlan(id){if(confirm('Do you want to delete this plan?')){plans=plans.filter(p=>p.id!==id);save();renderAll()}}
+function filteredPlans(){let d=fDate.value,m=s(fMachine.value).toLowerCase(),sl=fSlot.value,t=s(fText.value).toLowerCase();return plans.map(calc).filter(p=>(!d||p.date===d)&&(!m||p.machine.toLowerCase().includes(m))&&(!sl||p.slot===sl)&&(!t||[p.part,p.material].join(' ').toLowerCase().includes(t)))}
+function renderAll(){plans=plans.map(calc);save();refreshUpdateSelect();renderDashboard();renderCompleted();renderHistory()}
+function renderDashboard(){let arr=filteredPlans();kPlans.textContent=arr.length;kCompleted.textContent=arr.filter(p=>p.status==='Completed').length;kBalance.textContent=arr.reduce((a,p)=>a+n(p.balance),0);kExtra.textContent=arr.reduce((a,p)=>a+n(p.extra),0);kProduced.textContent=arr.reduce((a,p)=>a+n(p.produced),0);let active=arr.filter(p=>p.status!=='Completed');let ms=[...new Set(active.map(p=>p.machine))];machineCards.innerHTML=ms.length?'':'<div class="small">No plan available for the selected filter.</div>';ms.forEach(m=>{let r=active.find(p=>p.machine===m&&p.slot==='RUNNING'),p1=active.find(p=>p.machine===m&&p.slot==='PLAN1'),p2=active.find(p=>p.machine===m&&p.slot==='PLAN2');machineCards.insertAdjacentHTML('beforeend',`<div class="machine-card"><div class="machine-name">${m}</div>${mini(r,'running','Running Plan')}${mini(p1,'plan1','Plan-1')}${mini(p2,'plan2','Plan-2')}</div>`)});let tb=document.querySelector('#planTable tbody');tb.innerHTML='';arr.forEach(p=>tb.insertAdjacentHTML('beforeend',`<tr><td>${p.date}</td><td><b>${p.machine}</b></td><td><span class="pill ${slotClass(p.slot)}">${slotText(p.slot)}</span></td><td>${p.material}</td><td><b>${p.part}</b></td><td>${p.required}</td><td>${p.produced}</td><td><span class="pill bal">${p.balance}</span></td><td><span class="pill extra">${p.extra}</span></td><td><span class="pill ${p.status==='Completed'?'done':'open'}">${p.status}</span></td><td class="no-print"><button class="light" onclick="editPlan('${p.id}')">Edit</button> <button class="red" onclick="delPlan('${p.id}')">Delete</button></td></tr>`))}
+function mini(p,cls,title){if(!p)return `<div class="mini-plan ${cls}"><b>${title}</b><span>No Plan</span></div>`;let pc=p.required?Math.min(100,Math.round(p.produced/p.required*100)):0;return `<div class="mini-plan ${cls}"><b>${title}</b><span>${p.part}</span><br><span>${p.material}</span><br><span>Req:${p.required} | Prod:${p.produced} | Bal:${p.balance} | Extra:${p.extra}</span><div class="progress"><div class="bar" style="width:${pc}%"></div></div></div>`}
+function renderCompleted(){let d=cDate.value,m=s(cMachine.value).toLowerCase(),t=s(cText.value).toLowerCase();let arr=plans.map(calc).filter(p=>p.status==='Completed'&&(!d||p.prodDate===d||p.date===d)&&(!m||p.machine.toLowerCase().includes(m))&&(!t||[p.part,p.material].join(' ').toLowerCase().includes(t)));let tb=document.querySelector('#completedTable tbody');tb.innerHTML='';if(!arr.length)tb.innerHTML='<tr><td colspan="10" class="small">No completed details available.</td></tr>';arr.forEach(p=>tb.insertAdjacentHTML('beforeend',`<tr><td>${p.prodDate||p.date}</td><td>${p.date}</td><td><b>${p.machine}</b></td><td>${slotText(p.slot)}</td><td>${p.material}</td><td><b>${p.part}</b></td><td>${p.required}</td><td>${p.produced}</td><td>${p.extra}</td><td>${p.prodRemarks||p.remarks||''}</td></tr>`))}
+function renderHistory(){let f=hFrom.value,to=hTo.value,m=s(hMachine.value).toLowerCase(),t=s(hText.value).toLowerCase();let arr=plans.map(calc).filter(p=>(!f||p.date>=f)&&(!to||p.date<=to)&&(!m||p.machine.toLowerCase().includes(m))&&(!t||[p.part,p.material].join(' ').toLowerCase().includes(t))).sort((a,b)=>(a.date+a.machine+a.slot).localeCompare(b.date+b.machine+b.slot));let tb=document.querySelector('#historyTable tbody');tb.innerHTML='';if(!arr.length)tb.innerHTML='<tr><td colspan="12" class="small">No history data available.</td></tr>';arr.forEach(p=>tb.insertAdjacentHTML('beforeend',`<tr><td class="no-print"><input type="checkbox" class="histChk" value="${p.id}" style="width:auto;transform:scale(1.2)"></td><td>${p.date}</td><td><b>${p.machine}</b></td><td>${slotText(p.slot)}</td><td>${p.material}</td><td><b>${p.part}</b></td><td>${p.required}</td><td>${p.produced}</td><td>${p.balance}</td><td>${p.extra}</td><td>${p.status}</td><td>${p.updated||''}</td></tr>`))}
+
+function printHistory(){
+  showTab('history', document.querySelectorAll('.tab')[3]);
+  setTimeout(()=>window.print(),100);
+}
+function getSelectedHistoryIds(){return [...document.querySelectorAll('.histChk:checked')].map(x=>x.value)}
+function toggleAllHistory(btn){let boxes=[...document.querySelectorAll('.histChk')];if(!boxes.length){alert('No history records to select.');return}let all=boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=!all);btn.textContent=all?'Select All':'Unselect All'}
+function deleteSelectedHistory(){let ids=getSelectedHistoryIds();if(!ids.length){alert('Please select history records to delete.');return}if(!confirm(`Delete ${ids.length} selected history record(s)? This cannot be undone.`))return;let set=new Set(ids);plans=plans.filter(p=>!set.has(p.id));save();renderAll();alert('Selected history records deleted successfully.')}
+function clearPlanHistory(){deleteSelectedHistory()}
+
+function exportCSV(){let rows=[['Plan Date','Machine','Slot','Material','Part Name','Required Qty','Produced Qty','Balance','Extra','Status','Produced Date','Remarks']];plans.map(calc).forEach(p=>rows.push([p.date,p.machine,slotText(p.slot),p.material,p.part,p.required,p.produced,p.balance,p.extra,p.status,p.prodDate||'',p.prodRemarks||p.remarks||'']));let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='AQ_Production_Plan_3Plan_History.csv';a.click()}
+init();
+</script>
+</body>
+</html>

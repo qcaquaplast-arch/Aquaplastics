@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>Plastic Molding Production Report V5 - Simplified Machine Names</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--pri:#1f6feb;--pri2:#0f766e;--bad:#dc2626;--warn:#f59e0b;--ok:#16a34a;--text:#0f172a;--muted:#64748b;--line:#dbe4f0;--soft:#eaf2ff}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.header{background:linear-gradient(135deg,#0f172a,#1f6feb);color:white;padding:18px 22px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.header h1{font-size:22px;margin:0}.header p{margin:5px 0 0;color:#dbeafe;font-size:13px}.docbox{background:rgba(255,255,255,.12);padding:10px;border-radius:12px;font-size:13px}
+.wrap{padding:16px;max-width:1500px;margin:auto}.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.08);padding:16px;margin-bottom:16px}.card h2{font-size:18px;margin:0 0 12px;border-left:5px solid var(--pri);padding-left:10px}.row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+label{font-size:12px;color:#334155;font-weight:700;display:block;margin-bottom:4px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:14px}textarea{min-height:72px}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--pri);color:white}button.sec{background:#475569}button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.warn{background:var(--warn);color:#111827}button.light{background:#e2e8f0;color:#0f172a}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi{border-radius:16px;padding:14px;background:linear-gradient(180deg,#fff,#f8fbff);border:1px solid var(--line)}.kpi small{color:var(--muted);font-weight:700}.kpi b{display:block;font-size:25px;margin-top:7px}.kpi span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:white}th,td{border:1px solid var(--line);padding:8px;font-size:12px;text-align:left;vertical-align:top}th{background:#eaf2ff;color:#0f172a;position:sticky;top:0;z-index:1}.tablewrap{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:14px}.pill{padding:4px 8px;border-radius:999px;font-weight:700;font-size:11px;display:inline-block}.green{background:#dcfce7;color:#166534}.red{background:#fee2e2;color:#991b1b}.yellow{background:#fef3c7;color:#92400e}.blue{background:#dbeafe;color:#1e40af}.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.barbox{height:250px;border:1px solid var(--line);border-radius:14px;padding:12px;overflow:auto;background:#fff}.bar{display:grid;grid-template-columns:120px 1fr 55px;align-items:center;gap:8px;margin:9px 0;font-size:12px}.barline{height:16px;background:#dbeafe;border-radius:999px;overflow:hidden}.barfill{height:100%;background:linear-gradient(90deg,#1f6feb,#14b8a6);border-radius:999px}.note{font-size:12px;color:#64748b;line-height:1.5}.printOnly{display:none}.settings{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:12px;margin-bottom:12px}
+@media(max-width:1000px){.grid,.charts{grid-template-columns:1fr}.row,.row3,.row2,.kpis,.settings{grid-template-columns:1fr 1fr}}@media(max-width:650px){.row,.row3,.row2,.kpis,.settings{grid-template-columns:1fr}.header{align-items:flex-start}}
+@media print{body{background:white}.header,.noPrint,.formCard{display:none!important}.wrap{padding:0}.card{box-shadow:none;border:0;margin:0;padding:8px}.printOnly{display:block}.tablewrap{max-height:none;overflow:visible;border:0}th,td{font-size:10px;padding:5px}.kpis{grid-template-columns:repeat(4,1fr)}@page{size:A4 landscape;margin:8mm}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div><h1>Plastic Molding Production Digital Report</h1><p>Shift Production Entry • Simplified Machine List • Auto/Manual Mode • OEE • Efficiency • Rejection Analysis</p></div>
+  <div class="docbox">AQUA PLASTICS<br>Doc No: <span contenteditable="true">PRD/R/01</span> | Rev: <span contenteditable="true">00</span></div>
+</div>
+<div class="wrap">
+  <div class="grid">
+    <div class="card formCard">
+      <h2>Production Entry</h2>
+      <div class="settings">
+        <div><label>Shift Duration Hrs</label><input id="stdShiftHrs" type="number" step="0.1" value="12"></div>
+        <div><label>Target Efficiency %</label><input id="targetEff" type="number" step="0.1" value="85"></div>
+        <div><label>Standard Cycle Time Sec</label><input id="stdCycle" type="number" step="0.1" value="45"></div>
+        <div><label>Part Weight Grams / Pc</label><input id="partWeight" type="number" step="0.01" value="50"></div>
+        <div><label>Runner Weight Grams / Shot</label><input id="runnerWeight" type="number" step="0.01" value="0"></div>
+      </div>
+      <div class="row">
+        <div><label>Date</label><input id="date" type="date"></div>
+        <div><label>Shift</label><select id="shift"><option>Day</option><option>Night</option><option>A</option><option>B</option><option>C</option></select></div>
+        <div><label>Production Mode</label><select id="productionMode"><option>Auto</option><option>Manual</option></select></div>
+        <div><label>Machine Name / No (Simplified)</label><select id="machine">
+          <option value="">Select Machine</option>
+          <option>AIMM002 - SJM 120T</option>
+          <option>AIMM005 - Hwamda 88T</option>
+          <option>AIMM007 - Milacron 80T</option>
+          <option>AIMM008 - Engel 80T</option>
+          <option>AIMM009 - Milacron Hydro 100T</option>
+          <option>AIMM010 - Milacron Nova 150T</option>
+          <option>AIMM011 - Milacron Nova 110T-I</option>
+          <option>AIMM012 - Milacron Nova 110T-II</option>
+          <option>AIMM013 - Milacron Nova 200T</option>
+          <option>AIMM014 - Engel E-Mac 100T</option>
+          <option>AIMM015 - TKC 85T</option>
+          <option>AIMM016 - Engel Tech Pro 50T</option>
+          <option>AIMM017 - Engel Tech Pro 120T</option>
+          <option>AIMM018 - Engel HL Pro 200T</option>
+        </select></div>
+        <div><label>Part Name</label><input id="part" list="parts" placeholder="Part name"></div>
+      </div>
+      <div class="row">
+        <div><label>Material</label><input id="material" list="materials" placeholder="PP / ABS / Nylon..."></div>
+        <div><label>Cavity</label><input id="cavity" type="number" min="1" value="1"></div>
+        <div><label>Starting Shot Qty</label><input id="startShot" type="number" min="0" value="0"></div>
+        <div><label>End Shot Qty</label><input id="endShot" type="number" min="0" value="0"></div>
+      </div>
+      <div class="row">
+        <div><label>Runner KG</label><input id="runnerKg" type="number" step="0.001" value="0"></div>
+        <div><label>Lumps KG</label><input id="lumpsKg" type="number" step="0.001" value="0"></div>
+        <div><label>Rejection Qty</label><input id="rejQty" type="number" step="1" min="0" value="0"></div>
+        <div><label>Manual Loss Minutes (Optional)</label><input id="lossMin" type="number" step="1" value="0"></div>
+      </div>
+      <div class="row2">
+        <div><label>Rejection Reason</label><select id="rejReason"><option>NA</option><option>Short Fill</option><option>Flash</option><option>Oil Mark</option><option>Sink Mark</option><option>Black Dot / Contamination</option><option>Flow Line</option><option>Burn Mark</option><option>Warpage</option><option>Colour Variation</option><option>Insert Broken</option><option>Startup Rejection</option><option>Machine Setting</option><option>Material Issue</option><option>Mould Issue</option><option>Other</option></select></div>
+        <div><label>Remarks</label><textarea id="remarks" placeholder="Reason / corrective action / operator note"></textarea></div>
+      </div>
+      <div class="btns">
+        <button onclick="saveEntry()">Save Entry</button><button class="light" onclick="clearForm()">Clear</button><button class="sec" onclick="loadDemo()">Sample Data</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Auto Calculation Preview</h2>
+      <div class="kpis">
+        <div class="kpi"><small>Total Shot</small><b id="pShots">0</b><span>End - Start</span></div>
+        <div class="kpi"><small>Produced Qty</small><b id="pQty">0</b><span>Shot × Cavity</span></div>
+        <div class="kpi"><small>Good Qty</small><b id="pGood">0</b><span>Produced - Rejection Qty</span></div>
+        <div class="kpi"><small>Shift Eff.</small><b id="pEff">0%</b><span>Actual / Ideal output</span></div>
+      </div>
+      <br>
+      <div class="kpis">
+        <div class="kpi"><small>Part Weight KG</small><b id="pPartKg">0</b><span>Good qty × part weight</span></div>
+        <div class="kpi"><small>Runner Weight KG</small><b id="pRunKg">0</b><span>Shot × runner weight</span></div>
+        <div class="kpi"><small>Total Material KG</small><b id="pMatKg">0</b><span>Good + Rej Qty Wt + Runner + Lumps</span></div>
+        <div class="kpi"><small>Overall Eff.</small><b id="pOverall">0%</b><span>Good part kg / material kg</span></div>
+      </div>
+      <br>
+      <div class="kpis">
+        <div class="kpi"><small>Availability</small><b id="pAvail">0%</b><span>Run time / shift time</span></div>
+        <div class="kpi"><small>Performance</small><b id="pPerf">0%</b><span>Cycle output speed</span></div>
+        <div class="kpi"><small>Quality</small><b id="pQual">0%</b><span>Good / produced</span></div>
+        <div class="kpi"><small>OEE</small><b id="pOee">0%</b><span>A × P × Q</span></div>
+      </div>
+      <p class="note"><b>Formula:</b> Produced Qty = (End Shot - Starting Shot) × Cavity. Good Qty = Produced Qty - Rejection Qty. Rejection Weight KG = Rejection Qty × Part Weight ÷ 1000. OEE = Availability × Performance × Quality. Standard cycle time, part weight and runner weight editable. Overall Efficiency = Good Part Weight KG ÷ Total Material KG.</p>
+    </div>
+  </div>
+
+  <div class="card noPrint">
+    <h2>Filter / Report Control</h2>
+    <div class="row">
+      <div><label>From Date</label><input id="fromDate" type="date"></div>
+      <div><label>To Date</label><input id="toDate" type="date"></div>
+      <div><label>Machine Filter</label><select id="filterMachine"><option value="">All machines</option><option>AIMM002 - SJM 120T</option><option>AIMM005 - Hwamda 88T</option><option>AIMM007 - Milacron 80T</option><option>AIMM008 - Engel 80T</option><option>AIMM009 - Milacron Hydro 100T</option><option>AIMM010 - Milacron Nova 150T</option><option>AIMM011 - Milacron Nova 110T-I</option><option>AIMM012 - Milacron Nova 110T-II</option><option>AIMM013 - Milacron Nova 200T</option><option>AIMM014 - Engel E-Mac 100T</option><option>AIMM015 - TKC 85T</option><option>AIMM016 - Engel Tech Pro 50T</option><option>AIMM017 - Engel Tech Pro 120T</option><option>AIMM018 - Engel HL Pro 200T</option></select></div>
+      <div><label>Shift Filter</label><select id="filterShift"><option value="">All</option><option>Day</option><option>Night</option><option>A</option><option>B</option><option>C</option></select></div>
+      <div><label>Production Mode Filter</label><select id="filterMode"><option value="">All</option><option>Auto</option><option>Manual</option></select></div>
+    </div>
+    <div class="btns"><button onclick="render()">Apply Filter</button><button class="ok" onclick="printReport()">Print Shift Report</button><button class="warn" onclick="exportExcel()">Export Excel</button><button class="bad" onclick="clearAll()">Delete All Data</button></div>
+  </div>
+
+  <div class="card">
+    <h2>Overall Shift Summary</h2>
+    <div class="kpis">
+      <div class="kpi"><small>Total Produced Qty</small><b id="sProd">0</b><span>Filtered entries</span></div>
+      <div class="kpi"><small>Total Rejection Qty</small><b id="sRejKg">0</b><span>Qty based rejection</span></div>
+      <div class="kpi"><small>Avg Shift Efficiency</small><b id="sEff">0%</b><span>Target based</span></div>
+      <div class="kpi"><small>Avg OEE</small><b id="sOee">0%</b><span>Availability × Performance × Quality</span></div>
+      <div class="kpi"><small>Avg Overall Eff.</small><b id="sOverall">0%</b><span>Weight based</span></div>
+      <div class="kpi"><small>Total Downtime Hours</small><b id="sDownHrs">0</b><span>Shift hrs - cycle run hrs</span></div>
+    </div>
+  </div>
+
+  <div class="charts noPrint">
+    <div class="card"><h2>Machine Wise Production</h2><div id="machineChart" class="barbox"></div></div>
+    <div class="card"><h2>Rejection Reason Analysis</h2><div id="reasonChart" class="barbox"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Shift Report Details</h2>
+    <div class="printOnly"><h3>Plastic Molding Shift Production Report</h3><p id="printInfo"></p></div>
+    <div class="tablewrap"><table id="reportTable"><thead><tr>
+      <th>Date</th><th>Shift</th><th>Mode</th><th>Machine</th><th>Part</th><th>Material</th><th>Cavity</th><th>Part Wt g</th><th>Runner Wt g</th><th>Start Shot</th><th>End Shot</th><th>Produced Qty</th><th>Good Qty</th><th>Good Part KG</th><th>Calc Runner KG</th><th>Runner KG</th><th>Lumps KG</th><th>Rej Qty</th><th>Downtime Hrs</th><th>Total Material KG</th><th>Reason</th><th>Eff %</th><th>Overall Eff %</th><th>OEE %</th><th>Status</th><th class="noPrint">Action</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+<datalist id="machines"><option>AIMM002 - SJM 120T</option><option>AIMM005 - Hwamda 88T</option><option>AIMM007 - Milacron 80T</option><option>AIMM008 - Engel 80T</option><option>AIMM009 - Milacron Hydro 100T</option><option>AIMM010 - Milacron Nova 150T</option><option>AIMM011 - Milacron Nova 110T-I</option><option>AIMM012 - Milacron Nova 110T-II</option><option>AIMM013 - Milacron Nova 200T</option><option>AIMM014 - Engel E-Mac 100T</option><option>AIMM015 - TKC 85T</option><option>AIMM016 - Engel Tech Pro 50T</option><option>AIMM017 - Engel Tech Pro 120T</option><option>AIMM018 - Engel HL Pro 200T</option></datalist>
+<datalist id="materials"><option>PP</option><option>ABS</option><option>PC</option><option>Nylon</option><option>POM</option><option>PPS</option><option>HDPE</option><option>LDPE</option></datalist>
+<datalist id="parts"><option>Fan Cover</option><option>Impeller</option><option>Diffuser</option><option>Starter Box Top</option><option>Starter Box Bottom</option><option>Cap</option><option>MCP Clamp</option></datalist>
+<script type="module">
+/* =========================================================
+   FIREBASE SETUP
+   STEP: Replace below firebaseConfig with your Firebase Web App config.
+   If not replaced, this file will continue to work in this browser only
+   using localStorage fallback.
+========================================================= */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, getDocs,
+  onSnapshot, query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY_HERE",
+  authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID"
+};
+
+const COLLECTION_NAME = "productionReports";
+const firebaseReady = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE_");
+let db = null;
+let dataCache = [];
+let editIndex = null;   // for local fallback
+let editDocId = null;   // for Firebase edit
+
+try {
+  if (firebaseReady) {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+  }
+} catch (err) {
+  console.error("Firebase init failed. Local storage fallback enabled.", err);
+  db = null;
+}
+
+const ids = ['date','shift','productionMode','machine','part','material','cavity','startShot','endShot','runnerKg','lumpsKg','rejQty','lossMin','rejReason','remarks','stdShiftHrs','targetEff','stdCycle','partWeight','runnerWeight'];
+const n=v=>Number(v||0), pct=v=>(isFinite(v)?Math.max(0,Math.min(999,v)):0), fmt=v=>Number(v||0).toFixed(2).replace(/\.00$/,'');
+const machineShortMap={
+  'AIMM002':'AIMM002 - SJM 120T',
+  'AIMM005':'AIMM005 - Hwamda 88T',
+  'AIMM007':'AIMM007 - Milacron 80T',
+  'AIMM008':'AIMM008 - Engel 80T',
+  'AIMM009':'AIMM009 - Milacron Hydro 100T',
+  'AIMM010':'AIMM010 - Milacron Nova 150T',
+  'AIMM011':'AIMM011 - Milacron Nova 110T-I',
+  'AIMM012':'AIMM012 - Milacron Nova 110T-II',
+  'AIMM013':'AIMM013 - Milacron Nova 200T',
+  'AIMM014':'AIMM014 - Engel E-Mac 100T',
+  'AIMM015':'AIMM015 - TKC 85T',
+  'AIMM016':'AIMM016 - Engel Tech Pro 50T',
+  'AIMM017':'AIMM017 - Engel Tech Pro 120T',
+  'AIMM018':'AIMM018 - Engel HL Pro 200T'
+};
+function simpleMachineName(v){
+  const s=String(v||'').trim();
+  for(const code in machineShortMap){ if(s.includes(code)) return machineShortMap[code]; }
+  return s;
+}
+
+/* ---------- DATA LAYER: Firebase first, localStorage fallback ---------- */
+function normalizeLocalSavedData(){
+  const raw=JSON.parse(localStorage.getItem('moldingProductionData')||'[]');
+  let changed=false;
+  raw.forEach(x=>{const sm=simpleMachineName(x.machine); if(sm && sm!==x.machine){x.machine=sm; changed=true;}});
+  if(changed)localStorage.setItem('moldingProductionData',JSON.stringify(raw));
+}
+function getLocalData(){
+  return JSON.parse(localStorage.getItem('moldingProductionData')||'[]').map(x=>{
+    if(x.rejQty===undefined && x.rejKg!==undefined){
+      x.rejQty=n(x.partWeight)>0?Math.round((n(x.rejKg)*1000)/n(x.partWeight)):0;
+    }
+    x.machine=simpleMachineName(x.machine);
+    return x;
+  });
+}
+function setLocalData(d){ localStorage.setItem('moldingProductionData',JSON.stringify(d)); }
+
+function getData(){
+  return db ? dataCache : getLocalData();
+}
+
+function startLiveSync(){
+  if (!db) {
+    normalizeLocalSavedData();
+    dataCache = getLocalData();
+    render();
+    return;
+  }
+
+  const q = query(collection(db, COLLECTION_NAME), orderBy("date", "desc"));
+  onSnapshot(q, (snapshot) => {
+    dataCache = snapshot.docs.map(d => {
+      const x = { id: d.id, ...d.data() };
+      if(x.rejQty===undefined && x.rejKg!==undefined){
+        x.rejQty=n(x.partWeight)>0?Math.round((n(x.rejKg)*1000)/n(x.partWeight)):0;
+      }
+      x.machine=simpleMachineName(x.machine);
+      return x;
+    });
+    render();
+  }, (error) => {
+    console.error("Firestore live sync error:", error);
+    alert("Firebase data load error. Check Firebase config/rules.");
+  });
+}
+
+async function migrateLocalToFirebase(){
+  if (!db) { alert("Firebase config first paste pannunga."); return; }
+  const localRows = getLocalData();
+  if (!localRows.length) { alert("Local data illa."); return; }
+  if (!confirm(localRows.length + " local records Firebase-ku upload aagum. Continue?")) return;
+  for (const row of localRows) {
+    await addDoc(collection(db, COLLECTION_NAME), {...row, machine:simpleMachineName(row.machine), migratedAt: serverTimestamp()});
+  }
+  alert("Local data Firebase-ku uploaded successfully.");
+}
+
+/* ---------- CALCULATION - unchanged ---------- */
+function calc(o){
+  const shiftHrs=n(o.stdShiftHrs);
+  const shiftMin=shiftHrs*60;
+  const shots=Math.max(0,n(o.endShot)-n(o.startShot));
+  const produced=shots*n(o.cavity);
+  const cycleSec=n(o.stdCycle)||1;
+  const cycleRunHrs=(shots*cycleSec)/3600;
+  const autoDowntimeHrs=Math.max(0,shiftHrs-cycleRunHrs);
+  const autoDowntimeMin=autoDowntimeHrs*60;
+  const runMin=Math.max(0,shiftMin-autoDowntimeMin);
+  const rejQty=n(o.rejQty!==undefined?o.rejQty:o.rejKg);
+  const rejectionWeightKg=(rejQty*n(o.partWeight))/1000;
+  const good=Math.max(0,produced-rejQty);
+  const goodPartKg=(good*n(o.partWeight))/1000;
+  const calcRunnerKg=(shots*n(o.runnerWeight))/1000;
+  const totalMaterialKg=goodPartKg+rejectionWeightKg+calcRunnerKg+n(o.lumpsKg);
+  const overallEff=totalMaterialKg>0?(goodPartKg/totalMaterialKg)*100:0;
+  const idealQty=(runMin*60)/(cycleSec||1)*n(o.cavity);
+  const fullIdeal=(shiftMin*60)/(cycleSec||1)*n(o.cavity);
+  const availability=shiftMin>0?(runMin/shiftMin)*100:0;
+  const performance=idealQty>0?(produced/idealQty)*100:0;
+  const quality=produced>0?(good/produced)*100:100;
+  const oee=(availability/100)*(performance/100)*(quality/100)*100;
+  const efficiency=fullIdeal>0?(produced/fullIdeal)*100:0;
+  return {shots,produced,cycleRunHrs,autoDowntimeHrs,autoDowntimeMin,rejQty,rejectionWeightKg,good,goodPartKg,calcRunnerKg,totalMaterialKg,overallEff:pct(overallEff),availability:pct(availability),performance:pct(performance),quality:pct(quality),oee:pct(oee),efficiency:pct(efficiency)};
+}
+
+function formObj(){let o={};ids.forEach(id=>o[id]=document.getElementById(id).value);return o}
+function preview(){const c=calc(formObj());pShots.textContent=c.shots;pQty.textContent=c.produced;pGood.textContent=c.good;pEff.textContent=fmt(c.efficiency)+'%';pPartKg.textContent=fmt(c.goodPartKg);pRunKg.textContent=fmt(c.calcRunnerKg);pMatKg.textContent=fmt(c.totalMaterialKg);pOverall.textContent=fmt(c.overallEff)+'%';pAvail.textContent=fmt(c.availability)+'%';pPerf.textContent=fmt(c.performance)+'%';pQual.textContent=fmt(c.quality)+'%';pOee.textContent=fmt(c.oee)+'%'}
+
+ids.forEach(id=>setTimeout(()=>{let e=document.getElementById(id); if(e)e.addEventListener('input',preview)},0));
+date.value=new Date().toISOString().slice(0,10);
+fromDate.value=date.value;
+toDate.value=date.value;
+preview();
+
+async function saveEntry(){
+  const o=formObj();
+  o.machine=simpleMachineName(o.machine);
+  if(!o.date||!o.machine||!o.part||!o.material){alert('Date, Machine, Part Name, Material mandatory');return}
+  if(n(o.endShot)<n(o.startShot)){alert('End shot qty starting shot qty vida kammi iruka koodathu');return}
+  o.createdAt=o.createdAt || new Date().toLocaleString();
+  o.updatedAt=new Date().toLocaleString();
+  o.calc=calc(o);
+
+  if (db) {
+    if (editDocId) {
+      await updateDoc(doc(db, COLLECTION_NAME, editDocId), {...o, updatedAtServer: serverTimestamp()});
+      editDocId=null;
+    } else {
+      await addDoc(collection(db, COLLECTION_NAME), {...o, createdAtServer: serverTimestamp()});
+    }
+  } else {
+    const d=getLocalData();
+    if(editIndex!==null){d[editIndex]=o;editIndex=null}else d.push(o);
+    setLocalData(d);
+    dataCache=d;
+  }
+
+  clearForm(false);
+  render();
+  alert('Saved successfully');
+}
+
+function clearForm(resetDate=true){
+  ['machine','part','material','startShot','endShot','runnerKg','lumpsKg','rejQty','lossMin','remarks'].forEach(id=>document.getElementById(id).value=id.includes('Kg')||id.includes('Qty')||id.includes('Shot')||id=='lossMin'?0:'');
+  machine.value=''; cavity.value=1; rejReason.value='NA'; productionMode.value='Auto';
+  if(resetDate)date.value=new Date().toISOString().slice(0,10);
+  editIndex=null; editDocId=null; preview();
+}
+
+function filtered(){return getData().filter(x=>(!fromDate.value||x.date>=fromDate.value)&&(!toDate.value||x.date<=toDate.value)&&(!filterMachine.value||simpleMachineName(x.machine).toLowerCase().includes(filterMachine.value.toLowerCase()))&&(!filterShift.value||x.shift==filterShift.value)&&(!filterMode.value||((x.productionMode||'Auto')==filterMode.value)))}
+function status(eff,oee){if(oee>=75&&eff>=85)return '<span class="pill green">Good</span>'; if(oee>=60)return '<span class="pill yellow">Need Monitor</span>'; return '<span class="pill red">Low</span>'}
+function groupDowntimeMap(rows){
+  const groups={};
+  rows.forEach(x=>{
+    const c=calc(x);
+    const key=[x.date||'', x.shift||'', simpleMachineName(x.machine)||''].join('|');
+    if(!groups[key]) groups[key]={shiftHrs:n(x.stdShiftHrs)||0, cycleRunHrs:0, produced:0};
+    groups[key].shiftHrs=Math.max(groups[key].shiftHrs, n(x.stdShiftHrs)||0);
+    groups[key].cycleRunHrs+=c.cycleRunHrs;
+    groups[key].produced+=c.produced;
+  });
+  const out={};
+  Object.keys(groups).forEach(k=>{
+    const g=groups[k];
+    out[k]=Math.max(0, g.shiftHrs-g.cycleRunHrs);
+  });
+  return out;
+}
+function rowKey(x){return [x.date||'', x.shift||'', simpleMachineName(x.machine)||''].join('|')}
+
+function render(){
+ const all=getData();
+ const rows=filtered();
+ const downtimeByGroup=groupDowntimeMap(rows);
+ const shownGroup={};
+ const tb=document.querySelector('#reportTable tbody'); tb.innerHTML=''; let prod=0,rej=0,eff=0,oee=0,overall=0,mc={},rs={};
+ rows.forEach((x,i)=>{const c=calc(x); prod+=c.produced;rej+=c.rejQty;eff+=c.efficiency;oee+=c.oee;overall+=c.overallEff;const mName=simpleMachineName(x.machine); mc[mName]=(mc[mName]||0)+c.produced;rs[x.rejReason]=(rs[x.rejReason]||0)+c.rejQty;
+ const realIndex=all.findIndex(y=>(db ? y.id===x.id : y.createdAt===x.createdAt));
+ const gKey=rowKey(x);
+ const groupDown=downtimeByGroup[gKey]||0;
+ const downText=shownGroup[gKey] ? '' : fmt(groupDown);
+ shownGroup[gKey]=true;
+ tb.innerHTML+=`<tr><td>${x.date}</td><td>${x.shift}</td><td>${x.productionMode||'Auto'}</td><td>${mName}</td><td>${x.part}</td><td>${x.material}</td><td>${x.cavity}</td><td>${x.partWeight||''}</td><td>${x.runnerWeight||0}</td><td>${x.startShot}</td><td>${x.endShot}</td><td>${c.produced}</td><td>${c.good}</td><td>${fmt(c.goodPartKg)}</td><td>${fmt(c.calcRunnerKg)}</td><td>${x.runnerKg}</td><td>${x.lumpsKg}</td><td>${c.rejQty}</td><td>${downText}</td><td>${fmt(c.totalMaterialKg)}</td><td>${x.rejReason}<br><small>${x.remarks||''}</small></td><td>${fmt(c.efficiency)}%</td><td>${fmt(c.overallEff)}%</td><td>${fmt(c.oee)}%</td><td>${status(c.efficiency,c.oee)}</td><td class="noPrint"><button class="light" onclick="editEntry(${realIndex})">Edit</button> <button class="bad" onclick="delEntry(${realIndex})">Delete</button></td></tr>`});
+ const totalDowntime=Object.values(downtimeByGroup).reduce((a,b)=>a+b,0);
+ sProd.textContent=prod; sRejKg.textContent=fmt(rej); sDownHrs.textContent=fmt(totalDowntime); sEff.textContent=rows.length?fmt(eff/rows.length)+'%':'0%'; sOee.textContent=rows.length?fmt(oee/rows.length)+'%':'0%'; sOverall.textContent=rows.length?fmt(overall/rows.length)+'%':'0%';
+ barChart(machineChart,mc,'Qty'); barChart(reasonChart,rs,'Qty'); printInfo.textContent=`Date: ${fromDate.value||'-'} to ${toDate.value||'-'} | Machine: ${filterMachine.value||'All'} | Shift: ${filterShift.value||'All'} | Mode: ${filterMode.value||'All'}`;
+}
+function barChart(el,obj,u){el.innerHTML=''; const vals=Object.entries(obj).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]); const max=Math.max(...vals.map(v=>v[1]),1); if(!vals.length){el.innerHTML='<p class="note">No data</p>';return} vals.forEach(([k,v])=>{el.innerHTML+=`<div class="bar"><div title="${k}">${k.slice(0,18)}</div><div class="barline"><div class="barfill" style="width:${(v/max)*100}%"></div></div><b>${fmt(v)} ${u}</b></div>`})}
+function editEntry(i){
+  const d=getData(); const x=d[i];
+  if(!x){alert('Edit data not found. Please refresh and try again.');return;}
+  ids.forEach(id=>{const el=document.getElementById(id); if(el&&x[id]!==undefined)el.value=(id==='machine'?simpleMachineName(x[id]):x[id]);});
+  if (db) { editDocId=x.id; editIndex=null; } else { editIndex=i; editDocId=null; }
+  preview(); window.scrollTo({top:0,behavior:'smooth'});
+}
+async function delEntry(i){
+  if(!confirm('Delete this entry?')) return;
+  const d=getData();
+  const x=d[i];
+  if(!x){alert('Delete data not found. Please refresh and try again.');return;}
+  if (db) {
+    await deleteDoc(doc(db, COLLECTION_NAME, x.id));
+  } else {
+    d.splice(i,1); setLocalData(d); dataCache=d; render();
+  }
+}
+async function clearAll(){
+  if(!confirm('All production data delete aagum. Continue?')) return;
+  if (db) {
+    const snap = await getDocs(collection(db, COLLECTION_NAME));
+    for (const d of snap.docs) await deleteDoc(doc(db, COLLECTION_NAME, d.id));
+  } else {
+    localStorage.removeItem('moldingProductionData'); dataCache=[]; render();
+  }
+}
+function printReport(){render();window.print()}
+function exportExcel(){
+  const rows=filtered(); const downtimeByGroup=groupDowntimeMap(rows);
+  const data=rows.map(x=>{const c=calc(x);return {Date:x.date,Shift:x.shift,ProductionMode:x.productionMode||'Auto',Machine:simpleMachineName(x.machine),Part:x.part,Material:x.material,Cavity:x.cavity,StartingShot:x.startShot,EndShot:x.endShot,ProducedQty:c.produced,GoodQty:c.good,PartWeightGram:x.partWeight,RunnerWeightGram:x.runnerWeight||0,GoodPartKG:fmt(c.goodPartKg),CalculatedRunnerKG:fmt(c.calcRunnerKg),RunnerKG:x.runnerKg,LumpsKG:x.lumpsKg,RejectionQty:(x.rejQty||x.rejKg||0),CycleRunHours:fmt(c.cycleRunHrs),GroupDowntimeHours:fmt(downtimeByGroup[rowKey(x)]||0),TotalMaterialKG:fmt(c.totalMaterialKg),Reason:x.rejReason,Efficiency:fmt(c.efficiency)+'%',OverallEfficiency:fmt(c.overallEff)+'%',OEE:fmt(c.oee)+'%',Remarks:x.remarks}});
+  if(!data.length){alert('No data to export');return}
+  const ws=XLSX.utils.json_to_sheet(data), wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Shift Report'); XLSX.writeFile(wb,'Plastic_Molding_Shift_Report.xlsx')
+}
+async function loadDemo(){
+  const demo=[{date:date.value,shift:'Day',productionMode:'Auto',machine:'AIMM008 - Engel 80T',part:'Fan Cover',material:'PP',cavity:2,startShot:100,endShot:2850,runnerKg:8.5,lumpsKg:1.2,rejQty:64,lossMin:35,rejReason:'Short Fill',remarks:'Startup setting corrected',stdShiftHrs:12,targetEff:85,stdCycle:42,partWeight:55,runnerWeight:8,createdAt:new Date().toLocaleString()+Math.random()},{date:date.value,shift:'Day',productionMode:'Manual',machine:'AIMM007 - Milacron 80T',part:'Impeller',material:'PPS',cavity:1,startShot:40,endShot:1600,runnerKg:5,lumpsKg:0.6,rejQty:25,lossMin:20,rejReason:'Flash',remarks:'Mould clamp checked',stdShiftHrs:12,targetEff:85,stdCycle:38,partWeight:72,runnerWeight:12,createdAt:new Date().toLocaleString()+Math.random()}];
+
+  if (db) {
+    for (const x of demo) await addDoc(collection(db, COLLECTION_NAME), {...x, machine:simpleMachineName(x.machine), calc:calc(x), createdAtServer:serverTimestamp()});
+  } else {
+    setLocalData(getLocalData().concat(demo.map(x=>({...x,calc:calc(x)}))));
+    dataCache=getLocalData();
+    render();
+  }
+}
+
+/* Make functions available for existing onclick="" buttons */
+window.saveEntry=saveEntry;
+window.clearForm=clearForm;
+window.loadDemo=loadDemo;
+window.render=render;
+window.printReport=printReport;
+window.exportExcel=exportExcel;
+window.clearAll=clearAll;
+window.editEntry=editEntry;
+window.delEntry=delEntry;
+window.migrateLocalToFirebase=migrateLocalToFirebase;
+
+startLiveSync();
+</script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Material Stock Tracking System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--primary:#0ea5e9;--primary-dark:#0284c7;--green:#22c55e;--yellow:#facc15;--red:#ef4444;--bg:#f1f8ff;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#dbeafe}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(90deg,#0284c7,#38bdf8);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0}.container{padding:18px;max-width:1550px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 8px 25px rgba(2,132,199,.08)}
+.card h3{margin:0;color:var(--muted);font-size:13px;text-transform:uppercase}.card .num{font-size:25px;font-weight:800;margin-top:8px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;background:#fff;padding:12px;border-radius:16px;border:1px solid var(--border)}
+input,select,button,textarea{padding:10px 12px;border:1px solid #bfdbfe;border-radius:10px;font-size:14px}
+input,select,textarea{background:#fff;min-width:150px}button{background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:700}button:hover{background:var(--primary-dark)}
+.btn-green{background:var(--green)}.btn-red{background:var(--red)}.btn-gray{background:#64748b}.btn-yellow{background:#eab308;color:#111827}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{background:#dbeafe;color:#075985}.tab.active{background:#0284c7;color:white}
+.table-wrap{overflow:auto;background:#fff;border:1px solid var(--border);border-radius:18px;max-height:590px}
+table{width:100%;border-collapse:collapse;min-width:1450px}th,td{border:1px solid #e2e8f0;padding:8px;text-align:center;font-size:13px}
+th{position:sticky;top:0;background:#bae6fd;z-index:1}td:nth-child(3),th:nth-child(3){text-align:left;min-width:220px}
+.section-row td{background:#e0f2fe;font-weight:800;text-align:left;color:#075985}
+.safe{background:#dcfce7!important}.low{background:#fef9c3!important}.critical{background:#fee2e2!important}.given{background:#dbeafe!important}.return{background:#ffedd5!important}
+.badge{padding:4px 8px;border-radius:999px;font-size:12px;font-weight:800}.badge.safe{color:#166534}.badge.low{color:#854d0e}.badge.critical{color:#991b1b}
+.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:5;align-items:center;justify-content:center;padding:12px}
+.modal-box{background:#fff;border-radius:18px;padding:18px;width:min(850px,100%);max-height:90vh;overflow:auto}.modal-box h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:16px}
+.small{font-size:12px;color:#64748b}.right{text-align:right}
+@media print{header,.toolbar,.tabs,.no-print,.chart-grid{display:none}.container{padding:0}.table-wrap{max-height:none;overflow:visible}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Material Stock Tracking System</h1><small>Initial Stock • Planned KG • Given KG • Return Material • Reports</small></div>
+  <div><b id="today"></b></div>
+</header>
+
+<div class="container">
+  <div class="cards">
+    <div class="card"><h3>Initial Stock KG</h3><div class="num" id="totalInitial">0</div></div>
+    <div class="card"><h3>Available Stock KG</h3><div class="num" id="totalAvail">0</div></div>
+    <div class="card"><h3>Total Planned KG</h3><div class="num" id="totalPlanned">0</div></div>
+    <div class="card"><h3>Total Given KG</h3><div class="num" id="totalGiven">0</div></div>
+    <div class="card"><h3>Total Returned KG</h3><div class="num" id="totalReturned">0</div></div>
+    <div class="card"><h3>Critical Items</h3><div class="num" id="criticalCount">0</div></div>
+  </div>
+
+  <div class="toolbar no-print">
+    <input id="searchBox" placeholder="Search material name..." oninput="renderAll()">
+    <select id="categoryFilter" onchange="renderAll()">
+      <option value="ALL">All Category</option><option value="VERGIN MATERIAL">Virgin Material</option><option value="REGRANULS MATERIAL">Regranuls Material</option><option value="MASTER BATCH">Master Batch</option>
+    </select>
+    <select id="statusFilter" onchange="renderAll()"><option value="ALL">All Status</option><option value="SAFE">Safe</option><option value="LOW">Low</option><option value="CRITICAL">Critical</option></select>
+    <button onclick="openInitial()">+ Initial Stock Entry</button>
+    <button onclick="openPlan()">+ Planned KG Entry</button>
+    <button class="btn-green" onclick="exportCSV()">Export CSV</button>
+    <button class="btn-gray" onclick="window.print()">Print</button>
+    <button class="btn-red" onclick="resetAll()">Reset All Data</button>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab active" onclick="setTab('stock',this)">Stock View</button>
+    <button class="tab" onclick="setTab('plan',this)">Planned KG List</button>
+    <button class="tab" onclick="setTab('history',this)">Given / Return History</button>
+    <button class="tab" onclick="setTab('inward',this)">Inward History</button>
+    <button class="tab" onclick="setTab('report',this)">Report Charts</button>
+  </div>
+
+  <div id="stockView">
+    <div class="table-wrap"><table>
+      <thead><tr><th>S.NO</th><th>Material Code</th><th>Material Name</th><th>Category</th><th>Initial Stock KG</th><th>Available KG</th><th>Planned Pending KG</th><th>Given KG</th><th>Returned KG</th><th>Min Stock</th><th>Status</th><th class="no-print">Action</th></tr></thead>
+      <tbody id="stockBody"></tbody>
+    </table></div>
+  </div>
+
+  <div id="planView" style="display:none">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Plan No</th><th>Date</th><th>Material Name</th><th>Part Name</th><th>Machine Name</th><th>Planned KG</th><th>Given KG</th><th>Balance KG</th><th>Returned KG</th><th>Reason</th><th>Status</th><th class="no-print">Action</th></tr></thead>
+      <tbody id="planBody"></tbody>
+    </table></div>
+  </div>
+
+  <div id="historyView" style="display:none">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date/Time</th><th>Type</th><th>Plan No</th><th>Material Name</th><th>Batch Number</th><th>Batch Qty KG</th><th>Invoice Number</th><th>Part Name</th><th>Machine Name</th><th>KG</th><th>Reason / Remarks</th><th class="no-print">Action</th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table></div>
+  </div>
+
+  <div id="inwardView" style="display:none">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date/Time</th><th>Material Code</th><th>Material Name</th><th>Category</th><th>Inward KG</th><th>Batch Number</th><th>Batch Qty KG</th><th>Invoice Number</th><th class="no-print">Action</th></tr></thead>
+      <tbody id="inwardBody"></tbody>
+    </table></div>
+  </div>
+
+  <div id="reportView" style="display:none">
+    <div class="chart-grid">
+      <div class="card"><h3>Top 10 Available Stock</h3><canvas id="stockChart"></canvas></div>
+      <div class="card"><h3>Plan vs Given KG</h3><canvas id="planChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="initialModal">
+  <div class="modal-box">
+    <h2>Initial Stock Entry</h2>
+    <p class="small">Opening / initial stock separate ah inga enter pannunga. Existing material select pannalum accept aagum. Last enter panna Initial/Inward KG mattum Initial Stock column-la reflect aagum; full inward details separate Inward History-la save aagum.</p>
+    <div class="form-grid">
+      <select id="initMaterial" onchange="updateMaterialCodeFromSelection()"></select>
+      <input id="newMaterialCode" placeholder="Material Code" onblur="checkNewCode()">
+      <input id="newMaterial" placeholder="New material name optional" oninput="if(this.value.trim()){initMaterial.value='';}">
+      <select id="newCategory"><option>VERGIN MATERIAL</option><option>REGRANULS MATERIAL</option><option>MASTER BATCH</option></select>
+      <input id="batchNo" placeholder="Batch Number" onblur="checkBatchNo()">
+      <input id="batchQty" type="number" step="0.01" placeholder="Batch Qty KG">
+      <input id="invoiceNo" placeholder="Invoice Number">
+      <input id="initStock" type="number" step="0.01" placeholder="Initial / Inward Stock KG">
+      <input id="minStock" type="number" step="0.01" placeholder="Minimum Stock KG">
+    </div><br>
+    <button onclick="saveInitial()">Submit Initial Stock</button>
+    <button class="btn-gray" onclick="closeModal('initialModal')">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="planModal">
+  <div class="modal-box">
+    <h2>Planned KG Entry</h2>
+    <div class="form-grid">
+      <select id="planMaterial"></select>
+      <input id="planDate" type="date" placeholder="Plan Date">
+      <input id="partName" placeholder="Part Name">
+      <input id="machineName" placeholder="Machine Name">
+      <input id="plannedKg" type="number" step="0.01" placeholder="Planned KG">
+    </div><br>
+    <button onclick="savePlan()">Submit Plan</button>
+    <button class="btn-gray" onclick="closeModal('planModal')">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="givenModal">
+  <div class="modal-box">
+    <h2>Given KG Entry</h2>
+    <p id="givenPlanInfo" class="small"></p>
+    <div class="form-grid">
+      <input id="givenKg" type="number" step="0.01" placeholder="Given KG">
+      <input id="givenRemarks" placeholder="Remarks optional">
+    </div><br>
+    <button onclick="saveGiven()">Submit Given KG</button>
+    <button class="btn-gray" onclick="closeModal('givenModal')">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="returnModal">
+  <div class="modal-box">
+    <h2>Returned Material Entry</h2>
+    <p id="returnPlanInfo" class="small"></p>
+    <div class="form-grid">
+      <input id="returnKg" type="number" step="0.01" placeholder="Returned KG">
+      <input id="returnReason" placeholder="Return Reason">
+    </div><br>
+    <button onclick="saveReturn()">Submit Return</button>
+    <button class="btn-gray" onclick="closeModal('returnModal')">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="inwardDetailModal">
+  <div class="modal-box">
+    <h2>Inward Full Details</h2>
+    <div id="inwardDetailBody"></div><br>
+    <button class="btn-gray" onclick="closeModal('inwardDetailModal')">Close</button>
+  </div>
+</div>
+
+<script>
+const defaultMaterials=[
+["VERGIN MATERIAL",1,"ABS NATURAL VERGIN",550],["VERGIN MATERIAL",2,"ABS BLACK VERGIN",175],["VERGIN MATERIAL",3,"NORYL NATURAL SABIC 30%",1640],["VERGIN MATERIAL",4,"DELTRIN NATURAL VERGIN",700],["VERGIN MATERIAL",5,"NORYL NATURAL SABIC 20%",270],["VERGIN MATERIAL",6,"NYLON 6 UF NATURAL",50],["VERGIN MATERIAL",7,"NYLON 6 UF BLACK",125],["VERGIN MATERIAL",8,"NYLON 6 15% GF BLACK",100],["VERGIN MATERIAL",9,"NYLON 66 30% GF BLACK",45],["VERGIN MATERIAL",10,"NYLON 6 30% BLACK(CHIME)",900],["VERGIN MATERIAL",11,"PPCP NATURAL",225],["VERGIN MATERIAL",12,"HD NATURAL",50],["VERGIN MATERIAL",13,"NYLON 6 30% BLACK(SHAH)",1050],["VERGIN MATERIAL",14,"LD NATURAL",160],["VERGIN MATERIAL",15,"DELTRIN 900P NATURAL",33],["VERGIN MATERIAL",16,"NYLON 6 UF YELLOW",30],["VERGIN MATERIAL",17,"PPS BLACK(FZ 1140)",50],["VERGIN MATERIAL",18,"PC NATURAL",240],["VERGIN MATERIAL",19,"PC HPS7 NATURAL",363],["VERGIN MATERIAL",20,"PC RED",35],["VERGIN MATERIAL",21,"PC GREEN",49],["VERGIN MATERIAL",22,"PP NATURAL 110",65],["VERGIN MATERIAL",23,"PPS NATURAL",25],["VERGIN MATERIAL",24,"NYLON 6 UF RED",325],["VERGIN MATERIAL",25,"ABS IFB MILK WHITE",550],["VERGIN MATERIAL",26,"HIPS",1025],["VERGIN MATERIAL",27,"NYLON 6 30% GREY",85],["VERGIN MATERIAL",28,"PVC COMPOUND NATURAL",260],
+["REGRANULS MATERIAL",29,"ABS BLUE",900],["REGRANULS MATERIAL",30,"ABS MILK WHITE CHOUDHARY",1000],["REGRANULS MATERIAL",31,"ABS M GREY VICTORIYA",975],["REGRANULS MATERIAL",32,"ABS M GREY SRI DEVI",800],["REGRANULS MATERIAL",33,"ABS BLACK VICTORIYA",1450],["REGRANULS MATERIAL",34,"ABS BLACK SRI DEVI",800],["REGRANULS MATERIAL",35,"PP RED",180],["REGRANULS MATERIAL",36,"HD BLUE",1140],["REGRANULS MATERIAL",37,"HD BLACK",870],["REGRANULS MATERIAL",38,"NORYL NATURAL-I",2200],["REGRANULS MATERIAL",39,"NORYL NATURAL-II",3630],["REGRANULS MATERIAL",40,"ABS LTOP GREY",185],["REGRANULS MATERIAL",41,"ABS DARK GREY",1725],["REGRANULS MATERIAL",42,"ABS MILK WHITE MUKESH",350],["REGRANULS MATERIAL",43,"PP BLACK",2445],
+["MASTER BATCH",44,"BLACK",50],["MASTER BATCH",45,"YELLOW",11],["MASTER BATCH",46,"RED",36],["MASTER BATCH",47,"UV NATURAL",25],["MASTER BATCH",48,"ORANGE",25],["MASTER BATCH",49,"GREY",11.5],["MASTER BATCH",50,"BLUE",20],["MASTER BATCH",51,"MAYURA RED",8],["MASTER BATCH",52,"HIMALAIYAN WHITE",25]
+];
+
+let store=JSON.parse(localStorage.getItem("stockAppV3ManualCode")||"null") || {
+ materials: defaultMaterials.map(r=>({category:r[0],sno:r[1],code:"AQRM"+String(r[1]).padStart(3,"0"),name:r[2],initial:r[3],available:r[3],min:100})),
+ plans:[], history:[], planSeq:1
+};
+let selectedPlanId=null;
+today.innerText=new Date().toLocaleDateString("en-IN");
+function n(v){return Number(v)||0}
+function save(){localStorage.setItem("stockAppV3ManualCode",JSON.stringify(store))}
+function now(){return new Date().toLocaleString("en-IN")}
+function materialCode(no){return "AQRM"+String(no).padStart(3,"0")}
+const categoryOrder={"VERGIN MATERIAL":1,"REGRANULS MATERIAL":2,"MASTER BATCH":3};
+function cleanCode(code){return String(code||"").trim().replace(/\s+/g,"").toUpperCase()}
+function codeExists(code, ignoreSno=null){
+ let c=cleanCode(code);
+ return store.materials.some(m=>cleanCode(m.code)===c && String(m.sno)!==String(ignoreSno));
+}
+function cleanName(v){return String(v||"").trim().replace(/\s+/g," ").toUpperCase()}
+function materialNameExists(name, ignoreSno=null){
+ let nm=cleanName(name);
+ if(!nm)return false;
+ return store.materials.some(m=>cleanName(m.name)===nm && String(m.sno)!==String(ignoreSno));
+}
+function batchExists(batchNo){
+ let b=cleanName(batchNo);
+ if(!b)return false;
+ return store.history.some(h=>cleanName(h.batchNo)===b);
+}
+function checkBatchNo(){
+ let b=(batchNo.value||"").trim();
+ if(!b)return;
+ if(batchExists(b)){
+  alert("Indha Batch Number already irukku. Same batch number accept panna mudiyathu. Vera batch number enter pannunga.");
+  batchNo.value="";
+  batchNo.focus();
+ }
+}
+function updateMaterialCodeFromSelection(){
+ let selected=initMaterial.value;
+ if(selected){
+  let m=mat(selected);
+  newMaterialCode.value=m?(m.code||""):"";
+  newMaterial.value="";
+ }else{
+  newMaterialCode.value="";
+ }
+}
+function checkNewCode(){
+ let c=cleanCode(newMaterialCode.value);
+ if(!c)return;
+ newMaterialCode.value=c;
+ let selected=initMaterial.value||null;
+ // Existing material select pannirundha, same material code alert varakoodathu.
+ if(codeExists(c, selected)){
+  alert("Indha Material Code already irukku. Same code accept panna mudiyathu. Vera code enter pannunga.");
+  newMaterialCode.value="";
+  newMaterialCode.focus();
+ }
+}
+function prepareMaterialCodes(){
+ // Old saved data-la code empty irundha mattum default AQRM code assign pannum.
+ // Already user entered code irundha adha change pannaathu.
+ let used=new Set(store.materials.map(m=>String(m.code||"").toUpperCase()).filter(Boolean));
+ let seq=1;
+ store.materials.forEach(m=>{
+  if(!m.code){
+   let c;
+   do{c=materialCode(seq++);}while(used.has(c));
+   m.code=c; used.add(c);
+  }
+ });
+ save();
+}
+prepareMaterialCodes();
+function mat(id){return store.materials.find(m=>m.sno==id)}
+function plan(id){return store.plans.find(p=>p.id==id)}
+function givenTotal(id){return store.history.filter(h=>h.planId==id&&h.type=="GIVEN").reduce((a,b)=>a+n(b.kg),0)}
+function returnTotal(id){return store.history.filter(h=>h.planId==id&&h.type=="RETURN").reduce((a,b)=>a+n(b.kg),0)}
+function statusOf(m){if(n(m.available)<=n(m.min))return"CRITICAL";if(n(m.available)<=n(m.min)*2)return"LOW";return"SAFE"}
+function cls(s){return s=="SAFE"?"safe":s=="LOW"?"low":"critical"}
+function planStatus(p){let g=givenTotal(p.id), r=returnTotal(p.id), bal=n(p.plannedKg)-g+r; if(bal<=0)return"COMPLETED"; if(g>0)return"PARTIAL"; return"PENDING"}
+function closeModal(id){document.getElementById(id).style.display="none"}
+function openInitial(){fillSelects();initialModal.style.display="flex"}
+function openPlan(){fillSelects(); if(!planDate.value){planDate.value=new Date().toISOString().slice(0,10)} planModal.style.display="flex"}
+function fillSelects(){
+ let opts=store.materials.map(m=>`<option value="${m.sno}">${m.name}</option>`).join("");
+ initMaterial.innerHTML='<option value="">Select existing material</option>'+opts; planMaterial.innerHTML=opts;
+}
+function renderStock(){
+ const tb=stockBody; tb.innerHTML=""; let last="";
+ const search=searchBox.value.toLowerCase(), cat=categoryFilter.value, st=statusFilter.value;
+ store.materials
+  .filter(m=>(cat=="ALL"||m.category==cat)&&m.name.toLowerCase().includes(search)&&(st=="ALL"||statusOf(m)==st))
+  .sort((a,b)=>(categoryOrder[a.category]||99)-(categoryOrder[b.category]||99) || (a.sno-b.sno))
+  .forEach(m=>{
+  if(last!==m.category){tb.innerHTML+=`<tr class="section-row"><td colspan="12">${m.category}</td></tr>`;last=m.category}
+  let plannedPending=store.plans.filter(p=>p.materialId==m.sno).reduce((a,p)=>a+Math.max(0,n(p.plannedKg)-givenTotal(p.id)+returnTotal(p.id)),0);
+  let g=store.history.filter(h=>h.materialId==m.sno&&h.type=="GIVEN").reduce((a,b)=>a+n(b.kg),0);
+  let r=store.history.filter(h=>h.materialId==m.sno&&h.type=="RETURN").reduce((a,b)=>a+n(b.kg),0);
+  let s=statusOf(m), c=cls(s);
+  tb.innerHTML+=`<tr><td>${m.sno}</td><td>${m.code||""}</td><td>${m.name}</td><td>${m.category}</td><td>${m.initial.toFixed(2)}</td><td class="${c}">${m.available.toFixed(2)}</td><td>${plannedPending.toFixed(2)}</td><td class="given">${g.toFixed(2)}</td><td class="return">${r.toFixed(2)}</td><td>${m.min}</td><td><span class="badge ${c}">${s}</span></td><td class="no-print"><button onclick="editMin(${m.sno})">Edit Min</button> <button class="btn-red" onclick="deleteMaterial(${m.sno})">Delete</button></td></tr>`;
+ });
+}
+function renderPlans(){
+ planBody.innerHTML="";
+ store.plans.forEach(p=>{
+  let m=mat(p.materialId), g=givenTotal(p.id), r=returnTotal(p.id), bal=n(p.plannedKg)-g+r;
+  let reason=store.history.filter(h=>h.planId==p.id&&h.type=="RETURN").map(h=>h.reason).filter(Boolean).join(" | ");
+  planBody.innerHTML+=`<tr><td>${p.id}</td><td>${p.date}</td><td>${m?m.name:""}</td><td>${p.partName}</td><td>${p.machineName}</td><td>${n(p.plannedKg).toFixed(2)}</td><td class="given">${g.toFixed(2)}</td><td>${bal.toFixed(2)}</td><td class="return">${r.toFixed(2)}</td><td>${reason}</td><td>${planStatus(p)}</td><td class="no-print"><button onclick="openGiven(${p.id})">Given KG</button> <button class="btn-yellow" onclick="openReturn(${p.id})">Return</button> <button class="btn-red" onclick="deletePlan(${p.id})">Delete</button></td></tr>`;
+ });
+}
+function renderHistory(){
+ historyBody.innerHTML="";
+ store.history.map((h,i)=>({h,i})).filter(row=>row.h.type!=="INWARD").reverse().forEach(row=>{
+  let h=row.h, p=plan(h.planId), m=mat(h.materialId);
+  let action = h.type=="RETURN" ? `<button class="btn-red" onclick="deleteHistoryRow(${row.i})">Delete</button>` : "";
+  historyBody.innerHTML+=`<tr><td>${h.date}</td><td>${h.type}</td><td>${h.planId}</td><td>${m?m.name:""}</td><td>${h.batchNo||""}</td><td>${h.batchQty?n(h.batchQty).toFixed(2):""}</td><td>${h.invoiceNo||""}</td><td>${p?p.partName:""}</td><td>${p?p.machineName:""}</td><td>${n(h.kg).toFixed(2)}</td><td>${h.reason||h.remarks||""}</td><td class="no-print">${action}</td></tr>`;
+ });
+}
+function renderInward(){
+ inwardBody.innerHTML="";
+ store.history.map((h,i)=>({h,i})).filter(row=>row.h.type==="INWARD").reverse().forEach(row=>{
+  let h=row.h, m=mat(h.materialId);
+  inwardBody.innerHTML+=`<tr onclick="showInwardDetail(${row.i})" style="cursor:pointer"><td>${h.date}</td><td>${m?m.code:""}</td><td>${m?m.name:""}</td><td>${m?m.category:""}</td><td>${n(h.kg).toFixed(2)}</td><td>${h.batchNo||""}</td><td>${h.batchQty!==undefined && h.batchQty!==""?n(h.batchQty).toFixed(2):""}</td><td>${h.invoiceNo||""}</td><td class="no-print"><button onclick="event.stopPropagation();showInwardDetail(${row.i})">View</button> <button class="btn-red" onclick="event.stopPropagation();deleteInwardRow(${row.i})">Delete</button></td></tr>`;
+ });
+}
+function showInwardDetail(index){
+ let h=store.history[index];
+ if(!h || h.type!=="INWARD"){alert("Inward detail not found");return}
+ let m=mat(h.materialId);
+ inwardDetailBody.innerHTML=`<table style="min-width:0"><tr><th>Date/Time</th><td>${h.date}</td></tr><tr><th>Material Code</th><td>${m?m.code:""}</td></tr><tr><th>Material Name</th><td>${m?m.name:""}</td></tr><tr><th>Category</th><td>${m?m.category:""}</td></tr><tr><th>Inward KG</th><td>${n(h.kg).toFixed(2)}</td></tr><tr><th>Batch Number</th><td>${h.batchNo||""}</td></tr><tr><th>Batch Qty KG</th><td>${h.batchQty!==undefined && h.batchQty!==""?n(h.batchQty).toFixed(2):""}</td></tr><tr><th>Invoice Number</th><td>${h.invoiceNo||""}</td></tr><tr><th>Remarks</th><td>${h.reason||""}</td></tr></table>`;
+ inwardDetailModal.style.display="flex";
+}
+function refreshLastInwardForMaterial(materialId){
+ let m=mat(materialId);
+ if(!m)return;
+ let last=[...store.history].reverse().find(h=>h.type==="INWARD" && h.materialId==materialId);
+ if(last){
+  m.initial=n(last.kg);
+  m.lastBatch=last.batchNo||"";
+  m.lastInvoice=last.invoiceNo||"";
+  m.lastBatchQty=n(last.batchQty);
+ }else{
+  m.initial=0;
+  m.lastBatch="";
+  m.lastInvoice="";
+  m.lastBatchQty=0;
+ }
+}
+function deleteInwardRow(index){
+ let h=store.history[index];
+ if(!h || h.type!=="INWARD"){alert("Inward row not found");return}
+ let m=mat(h.materialId);
+ if(!confirm("Indha inward row delete pannalama? Stock balance adjust aagum."))return;
+ if(m){
+  m.available=Math.max(0,n(m.available)-n(h.kg));
+ }
+ store.history.splice(index,1);
+ refreshLastInwardForMaterial(h.materialId);
+ save();
+ renderAll();
+}
+function renderCards(){
+ const totalInitial=store.materials.reduce((a,b)=>a+n(b.initial),0), totalAvail=store.materials.reduce((a,b)=>a+n(b.available),0);
+ const totalPlanned=store.plans.reduce((a,b)=>a+n(b.plannedKg),0), totalGiven=store.history.filter(h=>h.type=="GIVEN").reduce((a,b)=>a+n(b.kg),0), totalReturned=store.history.filter(h=>h.type=="RETURN").reduce((a,b)=>a+n(b.kg),0);
+ document.getElementById("totalInitial").innerText=totalInitial.toFixed(1); document.getElementById("totalAvail").innerText=totalAvail.toFixed(1); document.getElementById("totalPlanned").innerText=totalPlanned.toFixed(1); document.getElementById("totalGiven").innerText=totalGiven.toFixed(1); document.getElementById("totalReturned").innerText=totalReturned.toFixed(1); criticalCount.innerText=store.materials.filter(m=>statusOf(m)=="CRITICAL").length;
+}
+function renderAll(){renderCards();renderStock();renderPlans();renderHistory();renderInward();drawCharts();fillSelects()}
+function saveInitial(){
+ let name=newMaterial.value.trim(), code=cleanCode(newMaterialCode.value), selected=initMaterial.value, kg=n(initStock.value), min=n(minStock.value||100);
+ let batch=(batchNo.value||"").trim(), invoice=(invoiceNo.value||"").trim(), bQty=(batchQty.value===""?kg:n(batchQty.value));
+ if(initStock.value===""){alert("Initial / Inward stock KG enter pannunga. 0 value also accept aagum.");return}
+ if(batch && batchExists(batch)){alert("Indha Batch Number already irukku. Same batch number accept panna mudiyathu. Vera batch number enter pannunga."); batchNo.focus(); return}
+ if(name){
+  if(materialNameExists(name)){alert("Indha Material Name already irukku. Same material name accept panna mudiyathu. Existing material select pannunga or vera name enter pannunga."); newMaterial.focus(); return}
+  if(!code){alert("New material-ku Material Code enter pannunga");return}
+  if(codeExists(code)){alert("Indha Material Code already irukku. Same code accept panna mudiyathu. Vera code enter pannunga."); newMaterialCode.focus(); return}
+  let sno=store.materials.length?Math.max(...store.materials.map(m=>n(m.sno)))+1:1;
+  store.materials.push({category:newCategory.value,sno,code,name,initial:kg,available:kg,min,lastBatch:batch,lastInvoice:invoice,lastBatchQty:bQty});
+  store.history.push({date:now(),type:"INWARD",planId:"",materialId:sno,kg,batchNo:batch,batchQty:bQty,invoiceNo:invoice,reason:`Batch Qty: ${bQty.toFixed(2)} KG | Batch: ${batch||"-"} | Invoice: ${invoice||"-"}`});
+ }else if(selected){
+  let m=mat(selected); m.initial=kg; m.available+=kg; m.min=min; m.lastBatch=batch; m.lastInvoice=invoice; m.lastBatchQty=bQty;
+  store.history.push({date:now(),type:"INWARD",planId:"",materialId:m.sno,kg,batchNo:batch,batchQty:bQty,invoiceNo:invoice,reason:`Batch Qty: ${bQty.toFixed(2)} KG | Batch: ${batch||"-"} | Invoice: ${invoice||"-"}`});
+ }else{alert("Material select pannunga or new material name enter pannunga");return}
+ newMaterialCode.value=newMaterial.value=initStock.value=minStock.value=batchNo.value=batchQty.value=invoiceNo.value=""; save(); renderAll(); closeModal("initialModal");
+}
+function savePlan(){
+ if(!planMaterial.value||!planDate.value||!partName.value||!machineName.value||!plannedKg.value){alert("Date and all fields fill pannunga");return}
+ let d=new Date(planDate.value+"T00:00:00").toLocaleDateString("en-IN");
+ store.plans.push({id:store.planSeq++,date:d,planDate:planDate.value,materialId:+planMaterial.value,partName:partName.value,machineName:machineName.value,plannedKg:n(plannedKg.value)});
+ partName.value=machineName.value=plannedKg.value=""; save(); renderAll(); closeModal("planModal");
+}
+function deletePlan(id){
+ let p=plan(id);
+ if(!p){alert("Plan row not found");return}
+ let g=givenTotal(id), r=returnTotal(id);
+ let msg=`Plan No ${id} delete pannalama?`;
+ if(g>0 || r>0){
+  msg+=`\n\nAlready Given: ${g.toFixed(2)} KG | Returned: ${r.toFixed(2)} KG. Delete pannumbothu stock balance auto adjust aagum and related Given/Return history remove aagum.`;
+ }
+ if(!confirm(msg))return;
+ let m=mat(p.materialId);
+ if(m){
+  // Given KG stock-la minus pannirukum; plan delete pannumbothu back add pannum.
+  // Return KG stock-la add pannirukum; plan delete pannumbothu again minus pannum.
+  m.available = Math.max(0, n(m.available) + g - r);
+ }
+ store.history = store.history.filter(h=>String(h.planId)!==String(id));
+ store.plans = store.plans.filter(x=>String(x.id)!==String(id));
+ save();
+ renderAll();
+}
+function openGiven(id){selectedPlanId=id;let p=plan(id),m=mat(p.materialId);givenPlanInfo.innerText=`Plan No: ${id} | ${m.name} | ${p.partName} | Planned: ${p.plannedKg} KG | Already Given: ${givenTotal(id)} KG`;givenModal.style.display="flex"}
+function saveGiven(){
+ let p=plan(selectedPlanId), m=mat(p.materialId), kg=n(givenKg.value);
+ if(!kg){alert("Given KG enter pannunga");return}
+ if(kg>m.available){alert("Available stock vida adhigama given panna mudiyathu. Available: "+m.available);return}
+ m.available-=kg; store.history.push({date:now(),type:"GIVEN",planId:p.id,materialId:m.sno,kg,remarks:givenRemarks.value});
+ givenKg.value=givenRemarks.value=""; save(); renderAll(); closeModal("givenModal");
+}
+function openReturn(id){selectedPlanId=id;let p=plan(id),m=mat(p.materialId);returnPlanInfo.innerText=`Plan No: ${id} | ${m.name} | ${p.partName} | Given: ${givenTotal(id)} KG | Returned: ${returnTotal(id)} KG`;returnModal.style.display="flex"}
+function saveReturn(){
+ let p=plan(selectedPlanId), m=mat(p.materialId), kg=n(returnKg.value);
+ if(!kg||!returnReason.value){alert("Returned KG and reason enter pannunga");return}
+ m.available+=kg; store.history.push({date:now(),type:"RETURN",planId:p.id,materialId:m.sno,kg,reason:returnReason.value});
+ returnKg.value=returnReason.value=""; save(); renderAll(); closeModal("returnModal");
+}
+
+function deleteHistoryRow(index){
+ let h=store.history[index];
+ if(!h){alert("History row not found");return}
+ if(h.type!="RETURN"){
+  alert("Return history mattum delete panna mudiyum.");
+  return;
+ }
+ if(confirm("Indha return history row delete pannalama? Stock balance auto adjust aagum.")){
+  let m=mat(h.materialId);
+  if(m){m.available-=n(h.kg);}
+  store.history.splice(index,1);
+  save();
+  renderAll();
+ }
+}
+
+function editCode(sno){let m=mat(sno), v=prompt("Material Code enter pannunga:",m.code||""); if(v!==null){v=cleanCode(v); if(!v){alert("Material Code empty aaga koodathu");return} if(codeExists(v,sno)){alert("Indha Material Code already irukku. Vera code enter pannunga.");return} m.code=v; save(); renderAll()}}
+function editMin(sno){let m=mat(sno), v=prompt("Minimum stock KG:",m.min); if(v!==null){m.min=n(v);save();renderAll()}}
+
+function deleteMaterial(sno){
+ let m=mat(sno);
+ let usedInPlan=store.plans.some(p=>p.materialId==sno);
+ if(usedInPlan){
+  alert("Indha material already plan la use pannirukinga. Delete panna mudiyathu. Report/history safe kaaga block panniruken.");
+  return;
+ }
+ if(confirm(m.name+" material ah delete pannalama?")){
+  store.materials=store.materials.filter(x=>x.sno!=sno);
+  save();
+  renderAll();
+ }
+}
+
+function resetAll(){if(confirm("Full app saved data clear aagum. Sure ah?")){localStorage.removeItem("stockAppV3ManualCode");location.reload()}}
+function exportCSV(){
+ let csv="PLANNED KG REPORT\n";
+ csv+="Plan No,Date,Material,Part,Machine,Planned KG,Given KG,Balance KG,Returned KG,Return Reason,Status\n";
+ store.plans.forEach(p=>{
+  let m=mat(p.materialId),g=givenTotal(p.id),r=returnTotal(p.id),bal=n(p.plannedKg)-g+r;
+  let reasons=store.history.filter(h=>h.planId==p.id&&h.type=="RETURN").map(h=>h.reason).filter(Boolean).join(" | ");
+  csv += [p.id,p.date,m?m.name:"",p.partName,p.machineName,p.plannedKg,g,bal,r,'"'+reasons.replaceAll('"','""')+'"',planStatus(p)].join(",")+"\n";
+ });
+ csv+="\nGIVEN AND RETURN HISTORY\n";
+ csv+="Date Time,Type,Plan No,Material,Batch Number,Batch Qty KG,Invoice Number,Part,Machine,KG,Reason / Remarks\n";
+ store.history.forEach(h=>{
+  let p=plan(h.planId),m=mat(h.materialId);
+  let note=(h.reason||h.remarks||"").replaceAll('"','""');
+  csv += ['"'+h.date+'"',h.type,h.planId,m?m.name:"",h.batchNo||"",h.batchQty||"",h.invoiceNo||"",p?p.partName:"",p?p.machineName:"",h.kg,'"'+note+'"'].join(",")+"\n";
+ });
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="material_plan_given_return_report.csv";
+ a.click();
+}
+
+let stockChart,planChart;
+function drawCharts(){
+ if(document.getElementById("reportView").style.display==="none")return;
+ const top=[...store.materials].sort((a,b)=>n(b.available)-n(a.available)).slice(0,10);
+ if(stockChart)stockChart.destroy(); if(planChart)planChart.destroy();
+ stockChart=new Chart(stockChartCanvas(),{type:"bar",data:{labels:top.map(x=>x.name),datasets:[{label:"Available KG",data:top.map(x=>x.available)}]}});
+ const labels=store.plans.slice(-10).map(p=>"P"+p.id+"-"+p.partName);
+ planChart=new Chart(planChartCanvas(),{type:"bar",data:{labels,datasets:[{label:"Planned KG",data:store.plans.slice(-10).map(p=>p.plannedKg)},{label:"Given KG",data:store.plans.slice(-10).map(p=>givenTotal(p.id))}]}});
+}
+function stockChartCanvas(){return document.getElementById("stockChart")}
+function planChartCanvas(){return document.getElementById("planChart")}
+function setTab(tab,el){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));el.classList.add("active");
+ stockView.style.display=tab=="stock"?"block":"none"; planView.style.display=tab=="plan"?"block":"none"; historyView.style.display=tab=="history"?"block":"none"; inwardView.style.display=tab=="inward"?"block":"none"; reportView.style.display=tab=="report"?"block":"none"; setTimeout(drawCharts,100);
+}
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQ Supplier Registration Dashboard</title>
+<style>
+:root{--blue:#1d4ed8;--teal:#0f766e;--green:#16a34a;--red:#dc2626;--amber:#d97706;--bg:#f4f7fb;--card:#fff;--line:#dbe3ef;--ink:#1f2937;--muted:#64748b;--soft:#eef6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;padding:16px 20px;position:sticky;top:0;z-index:10;box-shadow:0 3px 12px #0002}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;font-size:13px;opacity:.95}
+main{max-width:1400px;margin:auto;padding:14px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.nav button{background:#e2e8f0;color:#0f172a}.nav button.active{background:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px #1f293712;padding:15px;margin-bottom:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:14px 0 8px;border-left:5px solid var(--blue);padding-left:8px}label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}input,select,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;background:white}textarea{resize:vertical}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #2563eb22}
+button{border:none;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer;background:var(--blue);color:white;font-size:13px}button.green{background:var(--green)}button.red{background:var(--red)}button.dark{background:#475569}button.amber{background:var(--amber)}button.light{background:#e2e8f0;color:#0f172a}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.small{font-size:12px;color:var(--muted)}.hide{display:none}.badge{display:inline-block;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700;background:#dbeafe;color:#1e40af}.ok{background:#dcfce7;color:#166534}.pending{background:#fef3c7;color:#92400e}.hold{background:#fee2e2;color:#991b1b}.info{background:#e0f2fe;color:#075985}.total{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.total div{background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:12px}.total b{font-size:22px;color:#1d4ed8}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:560px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #dbe3ef;padding:7px;text-align:left;vertical-align:top}th{background:#eaf1ff;color:#0f172a;position:sticky;top:0;z-index:1}tbody tr:nth-child(even){background:#f8fafc}.section-title{background:#eef6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px;font-weight:700;margin:10px 0}.print-title{display:none}.signbox{height:70px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#64748b;background:#fafafa}.score{font-weight:800}.score.good{color:#16a34a}.score.mid{color:#d97706}.score.bad{color:#dc2626}
+@media(max-width:900px){.grid,.row,.row3,.row4,.total{grid-template-columns:1fr}}
+@page{size:A4 landscape;margin:4mm}
+@media print{
+  header,.nav,.no-print,#dashboardPage{display:none!important}
+  html,body{background:white;width:297mm;height:210mm;margin:0;overflow:hidden}
+  body{font-size:9.6px;line-height:1.08;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#000}
+  main{width:289mm;height:202mm;max-width:none;padding:0;margin:0 auto;overflow:hidden}
+  #formPage{display:block!important;width:100%;height:100%;overflow:hidden}
+  .card{border:1.3px solid #111!important;box-shadow:none;border-radius:0;padding:2.2mm;margin:0;width:100%;height:100%;page-break-inside:avoid;overflow:hidden}
+  .print-title{display:block;text-align:center;margin:0 0 1.5mm;font-size:16px;font-weight:900;letter-spacing:.4px}
+  .table-wrap{max-height:none;overflow:visible;border:none}th{position:static}
+  h2:not(.print-title){display:none}
+  h3{font-size:10.5px;margin:1.05mm 0 .55mm;border-left:2.5px solid #111;padding-left:2mm;background:#f1f5f9!important;color:#000!important;font-weight:800}
+  label{font-size:9.2px;margin-bottom:.25mm;color:#111;font-weight:800}
+  input,select,textarea{border:0;border-bottom:1px solid #444;border-radius:0;padding:.35mm .6mm;font-size:10.2px;min-height:3.8mm;background:white!important;color:#000;font-weight:600}
+  textarea{height:10mm!important;overflow:hidden;resize:none}
+  .row{grid-template-columns:repeat(2,1fr);gap:1.35mm;margin-bottom:.65mm}
+  .row3{grid-template-columns:repeat(3,1fr);gap:1.35mm;margin-bottom:.65mm}
+  .row4{grid-template-columns:repeat(6,1fr);gap:1.05mm;margin-bottom:.65mm}
+  .doc-head{grid-template-columns:1.2fr .8fr 1fr 1fr 1fr 1.2fr!important;border:1.2px solid #111;padding:.8mm;margin-bottom:.8mm;background:#f8fafc!important}
+  .doc-head label{font-size:9.4px}.doc-head input{font-size:10.5px;font-weight:800}
+  .signbox{height:14mm;border:1px dashed #555;background:white!important;color:#333;font-size:9.2px}
+  button{display:none!important}
+  br{display:none}
+}
+</style>
+</head>
+<body>
+<header><h1>AQ Supplier Registration Dashboard</h1><p>Supplier registration form • Search dashboard • Edit / View / Print • Approval & document status tracking</p></header>
+<main>
+<div class="nav no-print"><button id="tabForm" class="active" onclick="showPage('form')">Supplier Form</button><button id="tabDashboard" onclick="showPage('dashboard')">Dashboard</button></div>
+<section id="formPage">
+<div class="card">
+<h2 class="print-title">SUPPLIER REGISTRATION FORM</h2>
+<h2>Supplier Registration Form</h2>
+<div class="row4 doc-head">
+<div><label>Document No</label><input id="docNo" placeholder="Eg: PUR/F/01"></div>
+<div><label>Rev No</label><input id="revNo" placeholder="Eg: Rev.00"></div>
+<div><label>Supplier Code</label><input id="supplierCode" readonly placeholder="Auto"></div>
+<div><label>Registration Date</label><input id="regDate" type="date"></div>
+<div><label>Status</label><select id="status"><option>Pending</option><option>Approved</option><option>Hold</option><option>Rejected</option></select></div>
+<div><label>Supplier Type</label><select id="supplierType"><option>Material Supplier</option><option>Job Work</option><option>Service Provider</option><option>Tool / Mould Supplier</option><option>Transport</option><option>Others</option></select></div>
+</div>
+<h3>1. Supplier Basic Details</h3>
+<div class="row"><div><label>Supplier Name</label><input id="supplierName" required></div><div><label>Contact Person</label><input id="contactPerson"></div></div>
+<div class="row3"><div><label>Mobile No</label><input id="mobile"></div><div><label>Email ID</label><input id="email"></div><div><label>Website</label><input id="website"></div></div>
+<div><label>Office Address</label><textarea id="officeAddress" rows="2"></textarea></div><br>
+<div><label>Factory Address</label><textarea id="factoryAddress" rows="2"></textarea></div>
+<h3>2. Business / Statutory Details</h3>
+<div class="row4"><div><label>GST No</label><input id="gstNo"></div><div><label>PAN No</label><input id="panNo"></div><div><label>MSME / UDYAM No</label><input id="msmeNo"></div><div><label>Year of Establishment</label><input id="estYear" type="number"></div></div>
+<div class="row4"><div><label>Nature of Business</label><select id="businessNature"><option>Manufacturer</option><option>Trader</option><option>Distributor</option><option>Service</option><option>Job Work</option></select></div><div><label>No. of Employees</label><input id="employees" type="number"></div><div><label>Annual Turnover</label><input id="turnover"></div><div><label>Payment Terms</label><input id="paymentTerms" placeholder="Eg: 30 Days"></div></div>
+<h3>3. Product / Service Details</h3>
+<div class="row"><div><label>Material / Product Supplied</label><textarea id="products" rows="3"></textarea></div><div><label>Major Customers / References</label><textarea id="references" rows="3"></textarea></div></div>
+<div class="row3"><div><label>Capacity / Month</label><input id="capacity"></div><div><label>Delivery Lead Time</label><input id="leadTime" placeholder="Eg: 7 days"></div><div><label>Minimum Order Qty</label><input id="moq"></div></div>
+<h3>4. Quality System Details</h3>
+<div class="row4"><div><label>ISO 9001 Certified</label><select id="iso9001"><option>No</option><option>Yes</option></select></div><div><label>ISO Certificate No</label><input id="isoCertNo"></div><div><label>Calibration System</label><select id="calibration"><option>Available</option><option>Not Available</option></select></div><div><label>Inspection Facility</label><select id="inspection"><option>Available</option><option>Not Available</option></select></div></div>
+<div class="row"><div><label>Quality Instruments / Testing Facility</label><textarea id="testingFacility" rows="2"></textarea></div><div><label>Special Process / Outsourcing Details</label><textarea id="specialProcess" rows="2"></textarea></div></div>
+<h3>5. Bank Details</h3>
+<div class="row3"><div><label>Bank Name</label><input id="bankName"></div><div><label>Account No</label><input id="accountNo"></div><div><label>IFSC Code</label><input id="ifsc"></div></div>
+<div class="row"><div><label>Account Holder Name</label><input id="accountHolder"></div><div><label>Branch</label><input id="branch"></div></div>
+<h3>6. Documents Checklist</h3>
+<div class="row4"><div><label>GST Copy</label><select id="docGst"><option>Pending</option><option>Received</option><option>Not Applicable</option></select></div><div><label>PAN Copy</label><select id="docPan"><option>Pending</option><option>Received</option><option>Not Applicable</option></select></div><div><label>MSME Copy</label><select id="docMsme"><option>Pending</option><option>Received</option><option>Not Applicable</option></select></div><div><label>Cancelled Cheque</label><select id="docCheque"><option>Pending</option><option>Received</option><option>Not Applicable</option></select></div></div>
+<div class="row4"><div><label>ISO Certificate</label><select id="docIso"><option>Pending</option><option>Received</option><option>Not Applicable</option></select></div><div><label>Material Test Certificate</label><select id="docMtc"><option>Pending</option><option>Received</option><option>Not Applicable</option></select></div><div><label>Supplier Declaration</label><select id="docDeclaration"><option>Pending</option><option>Received</option><option>Not Applicable</option></select></div><div><label>Other Documents</label><input id="docOthers"></div></div>
+<h3>7. Evaluation / Approval</h3>
+<div class="row4"><div><label>Quality Rating (1-5)</label><input id="qualityRating" type="number" min="1" max="5" oninput="calcScore()"></div><div><label>Delivery Rating (1-5)</label><input id="deliveryRating" type="number" min="1" max="5" oninput="calcScore()"></div><div><label>Price Rating (1-5)</label><input id="priceRating" type="number" min="1" max="5" oninput="calcScore()"></div><div><label>Response Rating (1-5)</label><input id="responseRating" type="number" min="1" max="5" oninput="calcScore()"></div></div>
+<div class="row3"><div><label>Overall Score %</label><input id="scorePct" readonly></div><div><label>Approved By</label><input id="approvedBy"></div><div><label>Approved Date</label><input id="approvedDate" type="date"></div></div>
+<div><label>Remarks / Approval Conditions</label><textarea id="remarks" rows="3"></textarea></div>
+<div class="row3"><div><label>Prepared By</label><input id="preparedBy"></div><div><label>Verified By</label><input id="verifiedBy"></div><div><label>Supplier Seal & Sign</label><div class="signbox">Seal / Sign</div></div></div>
+<div class="btns no-print"><button class="green" onclick="saveSupplier()">Save / Update</button><button class="light" onclick="clearForm()">Clear</button><button class="dark" onclick="window.print()">Print Form</button></div>
+</div>
+</section>
+<section id="dashboardPage" class="hide">
+<div class="card">
+<h2>Supplier Dashboard</h2>
+<div class="total"><div>Total Suppliers<br><b id="totalSup">0</b></div><div>Approved<br><b id="approvedSup">0</b></div><div>Pending<br><b id="pendingSup">0</b></div><div>Hold / Rejected<br><b id="holdSup">0</b></div></div>
+<div class="row3 no-print"><div><label>Search Supplier</label><input id="searchBox" placeholder="Supplier name / code / product / GST" oninput="renderDashboard()"></div><div><label>Status Filter</label><select id="statusFilter" onchange="renderDashboard()"><option value="">All</option><option>Pending</option><option>Approved</option><option>Hold</option><option>Rejected</option></select></div><div><label>Supplier Type Filter</label><select id="typeFilter" onchange="renderDashboard()"><option value="">All</option><option>Material Supplier</option><option>Job Work</option><option>Service Provider</option><option>Tool / Mould Supplier</option><option>Transport</option><option>Others</option></select></div></div>
+<div class="btns no-print"><button onclick="exportCSV()">Export Excel CSV</button><button class="red" onclick="clearAll()">Clear All</button></div><br>
+<div class="table-wrap"><table id="supplierTable"><thead><tr><th>S.No</th><th>Supplier Code</th><th>Supplier Name</th><th>Type</th><th>Contact</th><th>Products / Service</th><th>GST</th><th>Status</th><th>Score</th><th>Documents</th><th class="no-print">Action</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+</main>
+<script>
+let suppliers=JSON.parse(localStorage.getItem('aq_supplier_registration_v1')||'[]');let editIndex=-1;
+const ids=['docNo','revNo','supplierCode','regDate','status','supplierType','supplierName','contactPerson','mobile','email','website','officeAddress','factoryAddress','gstNo','panNo','msmeNo','estYear','businessNature','employees','turnover','paymentTerms','products','references','capacity','leadTime','moq','iso9001','isoCertNo','calibration','inspection','testingFacility','specialProcess','bankName','accountNo','ifsc','accountHolder','branch','docGst','docPan','docMsme','docCheque','docIso','docMtc','docDeclaration','docOthers','qualityRating','deliveryRating','priceRating','responseRating','scorePct','approvedBy','approvedDate','remarks','preparedBy','verifiedBy'];
+function $(id){return document.getElementById(id)}function val(id){return ($(id)?.value||'').trim()}function set(id,v){if($(id))$(id).value=v||''}function today(){return new Date().toISOString().slice(0,10)}function saveAll(){localStorage.setItem('aq_supplier_registration_v1',JSON.stringify(suppliers))}
+function showPage(p){$('formPage').classList.toggle('hide',p!=='form');$('dashboardPage').classList.toggle('hide',p!=='dashboard');$('tabForm').classList.toggle('active',p==='form');$('tabDashboard').classList.toggle('active',p==='dashboard');if(p==='dashboard')renderDashboard()}
+function nextCode(){let max=0;suppliers.forEach(s=>{let m=String(s.supplierCode||'').match(/AQS(\d+)/);if(m)max=Math.max(max,Number(m[1]))});return 'AQS'+String(max+1).padStart(4,'0')}
+function calcScore(){let q=Number(val('qualityRating'))||0,d=Number(val('deliveryRating'))||0,p=Number(val('priceRating'))||0,r=Number(val('responseRating'))||0;let arr=[q,d,p,r].filter(x=>x>0);let pct=arr.length?((arr.reduce((a,b)=>a+b,0)/(arr.length*5))*100).toFixed(1):'';set('scorePct',pct)}
+function getObj(){calcScore();let o={};ids.forEach(id=>o[id]=val(id));o.updatedAt=new Date().toLocaleString();return o}
+function fillForm(o){ids.forEach(id=>set(id,o[id]));calcScore();showPage('form')}
+function saveSupplier(){if(!val('supplierName')){alert('Supplier Name enter pannunga');return}let o=getObj();if(!o.supplierCode)o.supplierCode=nextCode();if(!o.regDate)o.regDate=today();if(editIndex>=0){suppliers[editIndex]=o;editIndex=-1}else{suppliers.push(o)}saveAll();alert('Supplier registration saved');clearForm();renderDashboard();showPage('dashboard')}
+function clearForm(){editIndex=-1;ids.forEach(id=>set(id,''));set('docNo','PUR/F/01');set('revNo','Rev.00');set('supplierCode',nextCode());set('regDate',today());set('status','Pending');set('supplierType','Material Supplier');set('businessNature','Manufacturer');set('iso9001','No');set('calibration','Available');set('inspection','Available');['docGst','docPan','docMsme','docCheque','docIso','docMtc','docDeclaration'].forEach(id=>set(id,'Pending'))}
+function docCount(s){let docs=['docGst','docPan','docMsme','docCheque','docIso','docMtc','docDeclaration'];let rec=docs.filter(d=>s[d]==='Received').length;let pend=docs.filter(d=>s[d]==='Pending').length;return `R:${rec} / P:${pend}`}
+function badge(st){let c=st==='Approved'?'ok':(st==='Pending'?'pending':'hold');return `<span class="badge ${c}">${st||'Pending'}</span>`}
+function scoreClass(x){x=Number(x)||0;return x>=80?'good':x>=60?'mid':'bad'}
+function renderDashboard(){let q=val('searchBox').toLowerCase(),sf=val('statusFilter'),tf=val('typeFilter');let list=suppliers.filter(s=>{let txt=[s.supplierCode,s.supplierName,s.products,s.gstNo,s.mobile,s.email].join(' ').toLowerCase();return (!q||txt.includes(q))&&(!sf||s.status===sf)&&(!tf||s.supplierType===tf)});$('totalSup').textContent=suppliers.length;$('approvedSup').textContent=suppliers.filter(s=>s.status==='Approved').length;$('pendingSup').textContent=suppliers.filter(s=>s.status==='Pending').length;$('holdSup').textContent=suppliers.filter(s=>['Hold','Rejected'].includes(s.status)).length;let tb=document.querySelector('#supplierTable tbody');tb.innerHTML='';if(!list.length){tb.innerHTML='<tr><td colspan="11" class="small">No supplier found</td></tr>';return}list.forEach((s,i)=>{let real=suppliers.indexOf(s);let tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td><b>${s.supplierCode||''}</b><br><span class="small">${s.regDate||''}</span></td><td><b>${s.supplierName||''}</b><br><span class="small">${s.officeAddress||''}</span></td><td>${s.supplierType||''}</td><td>${s.contactPerson||''}<br>${s.mobile||''}<br>${s.email||''}</td><td>${(s.products||'').replace(/\n/g,'<br>')}</td><td>${s.gstNo||'-'}<br>PAN: ${s.panNo||'-'}</td><td>${badge(s.status)}</td><td><span class="score ${scoreClass(s.scorePct)}">${s.scorePct||'-'}%</span></td><td>${docCount(s)}</td><td class="no-print"><button class="info" onclick="viewSupplier(${real})">View</button> <button class="light" onclick="editSupplier(${real})">Edit</button> <button class="dark" onclick="printSupplier(${real})">Print</button> <button class="red" onclick="deleteSupplier(${real})">Delete</button></td>`;tb.appendChild(tr)})}
+function editSupplier(i){editIndex=i;fillForm(suppliers[i])}function viewSupplier(i){editIndex=-1;fillForm(suppliers[i])}function printSupplier(i){editIndex=-1;fillForm(suppliers[i]);setTimeout(()=>window.print(),200)}function deleteSupplier(i){if(confirm('Supplier delete pannalama?')){suppliers.splice(i,1);saveAll();renderDashboard()}}function clearAll(){if(confirm('All supplier data clear pannalama?')){suppliers=[];saveAll();renderDashboard();clearForm()}}
+function exportCSV(){if(!suppliers.length){alert('Data illa');return}let header=ids.concat(['updatedAt']);let rows=[header];suppliers.forEach(s=>rows.push(header.map(h=>s[h]||'')));let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='AQ_Supplier_Registration.csv';a.click()}
+clearForm();renderDashboard();
+</script>
+</body>
+</html>

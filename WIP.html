@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<!-- saved from url=(0063)file:///C:/Users/Admin/Desktop/html/wip%20sheet%20-%20Copy.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WIP Stock Process Flow - V10</title>
+<style>
+:root{--p:#0b76bd;--pd:#064b78;--bg:#f4f8fb;--line:#cfdbe6;--ok:#11833b;--warn:#d88900;--danger:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#152536}
+.hidden{display:none!important}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box,.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.box{width:360px;padding:26px}
+h1,h2{margin:0 0 14px;color:var(--pd)}
+h1{text-align:center;font-size:24px}
+h2{font-size:20px}
+label{display:block;font-weight:700;margin-top:10px;font-size:14px}
+input,select{width:100%;padding:10px;border:1px solid #b8c8d6;border-radius:10px;margin-top:6px;font-size:14px;background:#fff}
+button{border:0;border-radius:10px;padding:10px 13px;margin:4px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}
+button:hover{background:var(--pd)}
+.btn-ok{background:var(--ok)} .btn-danger{background:var(--danger)} .btn-light{background:#e8f2fa;color:var(--pd)}
+.top{display:flex;justify-content:space-between;align-items:center;background:#073d62;color:#fff;padding:14px 18px;position:sticky;top:0;z-index:5}
+.top h1{color:#fff;text-align:left;margin:0;font-size:21px}
+.container{max-width:1280px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{padding:16px;margin-bottom:16px}
+.note{background:#fff9df;border:1px solid #ffe08a;border-radius:12px;padding:10px;line-height:1.5}
+.process{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.station{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#f7fbff;min-height:52px;cursor:pointer;font-size:12px;line-height:1.25}
+.station.active{border:2px solid var(--p);background:#e9f6ff}
+.station.disabled{border:1px dashed #9aa9b5;background:#f2f4f6;color:#708090}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid #12395a;background:#6fa7dd;display:inline-block;margin-top:3px}
+.station.disabled .dot{background:#fff;border-color:#9aa9b5}
+ .flow-check{width:auto;margin:0 6px 0 0;transform:scale(.95);accent-color:#0b76bd}
+.flow-title{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:3px}
+.flow-status{font-size:11px;font-weight:700;margin-top:2px}
+.process-arrow{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#456;margin-top:24px}
+.process{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-top:10px}
+.station{width:128px}
+@media(max-width:900px){.process{display:grid;grid-template-columns:1fr}.process-arrow{display:none}.station{width:100%}}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid var(--line);padding:8px;text-align:center;font-size:13px;vertical-align:middle}
+th{background:#00a9dc;color:#000;font-weight:800}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.wait{background:#fff1cc;color:#805200}.done{background:#dbf7e5;color:#08642b}.empty{background:#edf2f7;color:#52606d}
+.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end}
+.small{font-size:12px;color:#607080}
+@media(max-width:900px){.grid,.filters{grid-template-columns:1fr}.process{grid-template-columns:1fr}.top{display:block}}
+@media print{.no-print,.top,.login-wrap{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #000}th,td{border:1px solid #000}}
+</style>
+</head>
+<body>
+
+<div id="loginPage" class="login-wrap hidden">
+  <div class="box">
+    <h1>WIP Stock Login</h1>
+    <label>User ID</label><input id="loginId" placeholder="stock">
+    <label>Password</label><input id="loginPwd" type="password" placeholder="aq@123">
+    <button style="width:100%;margin-top:18px" onclick="login()">Login</button>
+    <p id="loginMsg" style="color:#c62828;text-align:center;font-weight:700"></p>
+  </div>
+</div>
+
+<div id="app" class="">
+  <div class="top">
+    <h1>WIP Stock Process Flow</h1>
+    <div><button class="btn-light" onclick="window.print()">Print</button><button class="btn-danger" onclick="logout()">Logout</button></div>
+  </div>
+
+  <div class="container">
+
+    <div class="grid no-print">
+      <div class="card">
+        <h2>1. New Stock Activate</h2>
+        <label>Date</label><input type="date" id="date">
+        <label>Item</label>
+        <select id="item" onchange="manualItemToggle()">
+          <option value="">Select Item</option>
+          <option>DIFFUSER</option><option>IMPELLER</option><option>DIFFUSER COVER</option><option>IMPELLER COVER</option>
+          <option value="MANUAL">MANUAL ENTRY OPTION</option>
+        </select>
+        <input id="manualItem" class="hidden" placeholder="Enter item name">
+        <label>Part Type</label><input id="partType" placeholder="Manual entry option">
+        <label>Initial Qty - First Enabled Process</label><input id="initialQty" type="number" min="0">
+        <label>Enable Process Flow (Choose pannunga - tick remove panna disable)</label><div id="processBox" class="process"></div>
+        <button class="btn-ok" onclick="activateStock()">Save / Activate</button>
+        <button class="btn-light" onclick="clearForm()">Clear</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Add New Moulding Qty</h2>
+        <label>Add Date</label><input type="date" id="addMouldDate">
+        <label>Select Part</label><select id="addMouldPart"><option value="">Select Part</option><option value="1779358499277">2026-05-21 - IMPELLER - 145*4 KEY TYPE</option></select>
+        <label>New Moulding Qty</label><input id="addMouldQty" type="number" min="0">
+        <button class="btn-ok" onclick="addMouldingQty()">Add Qty to Moulding</button>
+        <p class="small">Same part-ku next date-la new qty add panna use pannunga.</p>
+      </div>
+    </div>
+
+    <div class="grid no-print">
+      <div class="card">
+        <h2>3. Station Completed Qty Entry</h2>
+        <label>Completion Date</label><input type="date" id="completeDate">
+        <label>Select Part</label><select id="activePart" onchange="loadStations()"><option value="">Select Part</option><option value="1779358499277">2026-05-21 - IMPELLER - 145*4 KEY TYPE</option></select>
+        <label>Station</label><select id="stationSelect" onchange="showWaiting()"><option value="">Select Station</option></select>
+        <label>Waiting Qty</label><input id="waitingQty" readonly="">
+        <label>Completed Qty</label><input id="completedQty" type="number" min="0">
+        <button class="btn-ok" onclick="completeStation()">Close / Update Completed Qty</button>
+      </div>
+
+      <div class="card">
+        <h2>4. Dispatch Entry</h2>
+        <label>Dispatch Date</label><input type="date" id="dispatchDate">
+        <label>Select Part</label><select id="dispatchPart" onchange="showFinishedGoodsQty()"><option value="">Select Part</option><option value="1779358499277">2026-05-21 - IMPELLER - 145*4 KEY TYPE</option></select>
+        <label>Finished Goods Qty</label><input id="finishedGoodsQty" readonly="">
+        <label>Dispatch Qty</label><input id="dispatchQtyInput" type="number" min="0">
+        <button class="btn-ok" onclick="saveDispatch()">Save Dispatch</button>
+        <p class="small">Dispatch save panna Moulding, Ring, Welding, CNC/Lathe and Finished Goods completed qty-la same qty reduce aagum.</p>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <h2>Dashboard Filter</h2>
+      <div class="filters">
+        <div><label>From Date</label><input type="date" id="filterFrom" onchange="renderDashboard()"></div>
+        <div><label>To Date</label><input type="date" id="filterTo" onchange="renderDashboard()"></div>
+        <div><label>Item</label><input id="filterItem" placeholder="Search item" oninput="renderDashboard()"></div>
+        <div><label>Station Wise Filter</label><select id="filterStation" onchange="renderDashboard()"><option value="">All Stations</option><option>MOULDING</option><option>RING</option><option>WELDING</option><option>CNC/LATHE</option><option>FINISHED GOODS</option></select></div>
+        <div><button class="btn-light" onclick="clearFilters()">Clear Filter</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>WIP Dashboard</h2>
+      <div class="no-print"><button class="btn-ok" onclick="exportWipDashboardExcel()">Extract WIP Dashboard Excel</button></div><br>
+      <table>
+        <thead><tr>
+          <th>SI.NO</th><th>DATE</th><th>ITEM</th><th>PART TYPE</th><th>MOULDING BALANCE</th>
+          <th>MOULDING</th><th>RING</th><th>WELDING</th><th>CNC/LATHE</th><th>FINISHED GOODS</th>
+          <th>DISPATCHED</th><th>STATUS</th><th class="no-print">ACTION</th>
+        </tr></thead>
+        <tbody id="dashBody"><tr><td>1</td><td>2026-05-21</td><td>IMPELLER</td><td>145*4 KEY TYPE</td><td><b>2850</b></td><td><b>W:</b> 600<br><b>C:</b> 2500</td><td><span class="pill empty">N/A</span></td><td><b>W:</b> 0<br><b>C:</b> 2500</td><td><b>W:</b> 0<br><b>C:</b> 2500</td><td><b>W:</b> 0<br><b>C:</b> 2500</td><td><b>750</b></td><td><span class="pill done">PARTIAL DISPATCH</span></td><td class="no-print"><button class="btn-danger" onclick="delRec(1779358499277)">Delete</button></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Date Wise Dispatch Report</h2>
+      <div class="no-print"><button class="btn-ok" onclick="exportDispatchExcel()">Extract Dispatch Excel</button></div><br>
+      <div class="filters no-print">
+        <div><label>Dispatch From</label><input type="date" id="dFrom" onchange="renderDispatchReport()"></div>
+        <div><label>Dispatch To</label><input type="date" id="dTo" onchange="renderDispatchReport()"></div>
+        <div><label>Item</label><input id="dItem" oninput="renderDispatchReport()" placeholder="Search item"></div>
+        <div><button class="btn-light" onclick="clearDispatchFilters()">Clear</button></div>
+      </div><br>
+      <table>
+        <thead><tr><th>SI.NO</th><th>DISPATCH DATE</th><th>ITEM</th><th>PART TYPE</th><th>DISPATCH QTY</th></tr></thead>
+        <tbody id="dispatchBody"><tr><td>1</td><td>2026-05-21</td><td>IMPELLER</td><td>145*4 KEY TYPE</td><td><b>250</b></td></tr><tr><td>2</td><td>2026-05-21</td><td>IMPELLER</td><td>145*4 KEY TYPE</td><td><b>500</b></td></tr><tr><th colspan="4">TOTAL DISPATCH</th><th>750</th></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Date Wise Moulding Added Report</h2>
+      <table>
+        <thead><tr><th>SI.NO</th><th>DATE</th><th>ITEM</th><th>PART TYPE</th><th>ADDED QTY</th></tr></thead>
+        <tbody id="mouldAddBody"><tr><td>1</td><td>2026-05-21</td><td>IMPELLER</td><td>145*4 KEY TYPE</td><td><b>500</b> (Initial)</td></tr><tr><td>2</td><td>2026-05-21</td><td>IMPELLER</td><td>145*4 KEY TYPE</td><td><b>500</b> </td></tr><tr><td>3</td><td>2026-05-21</td><td>IMPELLER</td><td>145*4 KEY TYPE</td><td><b>2500</b> </td></tr><tr><td>4</td><td>2026-05-21</td><td>IMPELLER</td><td>145*4 KEY TYPE</td><td><b>100</b> </td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const USER="stock", PASS="aq@123";
+const stations=["MOULDING","RING","WELDING","CNC/LATHE","FINISHED GOODS"];
+let selectedFlow={};
+let records=JSON.parse(localStorage.getItem("wip_records_v4")||"[]");
+let dispatches=JSON.parse(localStorage.getItem("wip_dispatch_v4")||"[]");
+let mouldAdds=JSON.parse(localStorage.getItem("wip_mould_add_v4")||"[]");
+
+function login(){
+ const id=document.getElementById("loginId").value.trim(), pw=document.getElementById("loginPwd").value.trim();
+ if(id===USER && pw===PASS){sessionStorage.setItem("wip_login","yes");document.getElementById("loginPage").classList.add("hidden");document.getElementById("app").classList.remove("hidden");init();}
+ else document.getElementById("loginMsg").innerText="Wrong ID or Password";
+}
+function logout(){sessionStorage.removeItem("wip_login");location.reload()}
+function init(){
+ ["date","completeDate","dispatchDate","addMouldDate"].forEach(id=>document.getElementById(id).valueAsDate=new Date());
+ renderProcess(); renderFilters(); renderAll();
+}
+function save(){
+ localStorage.setItem("wip_records_v4",JSON.stringify(records));
+ localStorage.setItem("wip_dispatch_v4",JSON.stringify(dispatches));
+ localStorage.setItem("wip_mould_add_v4",JSON.stringify(mouldAdds));
+}
+function manualItemToggle(){document.getElementById("manualItem").classList.toggle("hidden",document.getElementById("item").value!=="MANUAL")}
+function renderProcess(){
+ const box=document.getElementById("processBox");
+ box.innerHTML="";
+ stations.forEach((s,idx)=>{
+   if(selectedFlow[s] === undefined) selectedFlow[s] = true;
+
+   const d=document.createElement("div");
+   const cb=document.createElement("input");
+   cb.type="checkbox";
+   cb.className="flow-check";
+   cb.checked=!!selectedFlow[s];
+
+   const title=document.createElement("span");
+   title.textContent=s;
+   title.style.fontWeight="800";
+
+   const titleWrap=document.createElement("div");
+   titleWrap.className="flow-title";
+   titleWrap.appendChild(cb);
+   titleWrap.appendChild(title);
+
+   const dot=document.createElement("span");
+   dot.className="dot";
+
+   const statusText=document.createElement("div");
+   statusText.className="flow-status";
+
+   function updateFlowBox(){
+     selectedFlow[s]=cb.checked;
+     d.className=cb.checked ? "station active" : "station disabled";
+     statusText.textContent=cb.checked ? "ENABLED" : "DISABLED";
+   }
+
+   cb.onchange=(e)=>{
+     e.stopPropagation();
+     updateFlowBox();
+   };
+
+   d.onclick=(e)=>{
+     if(e.target.tagName!=="INPUT") cb.checked=!cb.checked;
+     updateFlowBox();
+   };
+
+   d.appendChild(titleWrap);
+   d.appendChild(dot);
+   d.appendChild(statusText);
+   updateFlowBox();
+   box.appendChild(d);
+
+   if(idx < stations.length-1){
+     const arrow=document.createElement("div");
+     arrow.className="process-arrow";
+     arrow.textContent="→";
+     box.appendChild(arrow);
+   }
+ });
+}
+function activateStock(){
+ const date=document.getElementById("date").value;
+ const itemSel=document.getElementById("item").value;
+ const item=(itemSel==="MANUAL"?document.getElementById("manualItem").value:itemSel).trim().toUpperCase();
+ const partType=document.getElementById("partType").value.trim().toUpperCase();
+ const qty=Number(document.getElementById("initialQty").value||0);
+ const flow=stations.filter(s=>selectedFlow[s]===true);
+ if(!date||!item||!partType||qty<=0){alert("Date, Item, Part Type, Initial Qty mandatory.");return}
+ if(flow.length===0){alert("Minimum 1 process flow enable pannunga.");return}
+ const stationData={}; flow.forEach((s,i)=>stationData[s]={waiting:i===0?qty:0,completed:0});
+ const rec={id:Date.now(),date,item,partType,flow,stationData,mouldBalance:qty,dispatched:0,status:"IN PROCESS",history:[]};
+ records.push(rec);
+ mouldAdds.push({id:Date.now()+1,recordId:rec.id,date,item,partType,qty,type:"INITIAL"});
+ save(); clearForm(); renderAll(); alert("Stock activated. Moulding balance added.");
+}
+function clearForm(){["manualItem","partType","initialQty"].forEach(id=>document.getElementById(id).value="");document.getElementById("item").value="";document.getElementById("manualItem").classList.add("hidden");selectedFlow={};renderProcess()}
+function renderSelects(){
+ const ids=["activePart","dispatchPart","addMouldPart"];
+ ids.forEach(id=>document.getElementById(id).innerHTML='<option value="">Select Part</option>');
+ records.forEach(r=>{
+   const text=`${r.date} - ${r.item} - ${r.partType}`;
+   ids.forEach(id=>document.getElementById(id).innerHTML+=`<option value="${r.id}">${text}</option>`);
+ });
+}
+function addMouldingQty(){
+ const date=document.getElementById("addMouldDate").value;
+ const r=records.find(x=>x.id==document.getElementById("addMouldPart").value);
+ const qty=Number(document.getElementById("addMouldQty").value||0);
+ if(!date||!r||qty<=0){alert("Date, Part, Qty mandatory.");return}
+ r.mouldBalance=(r.mouldBalance||0)+qty;
+ if(r.flow.includes("MOULDING")) r.stationData["MOULDING"].waiting += qty;
+ mouldAdds.push({id:Date.now(),recordId:r.id,date,item:r.item,partType:r.partType,qty,type:"ADD"});
+ r.status="IN PROCESS";
+ save(); document.getElementById("addMouldQty").value=""; renderAll(); alert("New moulding qty added date-wise.");
+}
+function renderFilters(){
+ const fs=document.getElementById("filterStation"); fs.innerHTML='<option value="">All Stations</option>'; stations.forEach(s=>fs.innerHTML+=`<option>${s}</option>`);
+}
+function loadStations(){
+ const r=records.find(x=>x.id==document.getElementById("activePart").value);
+ const sel=document.getElementById("stationSelect"); sel.innerHTML='<option value="">Select Station</option>';
+ document.getElementById("waitingQty").value=""; document.getElementById("completedQty").value="";
+ if(r) r.flow.forEach(s=>sel.innerHTML+=`<option>${s}</option>`);
+}
+function showWaiting(){
+ const r=records.find(x=>x.id==document.getElementById("activePart").value), s=document.getElementById("stationSelect").value;
+ document.getElementById("waitingQty").value=(r&&s)?r.stationData[s].waiting:0;
+}
+function completeStation(){
+ const date=document.getElementById("completeDate").value;
+ const r=records.find(x=>x.id==document.getElementById("activePart").value);
+ const s=document.getElementById("stationSelect").value;
+ const qty=Number(document.getElementById("completedQty").value||0);
+ if(!date||!r||!s||qty<=0){alert("Completion Date, Part, Station, Completed Qty mandatory.");return}
+ if(qty>r.stationData[s].waiting){alert("Completed qty waiting qty vida adhigama irukka koodathu.");return}
+ r.stationData[s].waiting-=qty; r.stationData[s].completed+=qty;
+ r.history.push({date,station:s,qty});
+ const idx=r.flow.indexOf(s);
+ if(idx<r.flow.length-1){r.stationData[r.flow[idx+1]].waiting+=qty}else{r.status="FINISHED GOODS AVAILABLE"}
+ save(); document.getElementById("completedQty").value=""; renderAll(); showWaiting(); alert("Completed qty updated and next station waiting reflected.");
+}
+function showFinishedGoodsQty(){
+ const r=records.find(x=>x.id==document.getElementById("dispatchPart").value);
+ document.getElementById("finishedGoodsQty").value = r && r.stationData["FINISHED GOODS"] ? r.stationData["FINISHED GOODS"].completed : "FINISHED GOODS not enabled";
+}
+function saveDispatch(){
+ const date=document.getElementById("dispatchDate").value;
+ const r=records.find(x=>x.id==document.getElementById("dispatchPart").value);
+ const qty=Number(document.getElementById("dispatchQtyInput").value||0);
+ if(!date||!r||qty<=0){alert("Dispatch Date, Part, Dispatch Qty mandatory.");return}
+ const fg = r.stationData["FINISHED GOODS"];
+ if(!fg){alert("இந்த part-ku FINISHED GOODS process enable pannala. Dispatch panna mudiyathu.");return}
+ if(qty>fg.completed){alert("Dispatch qty Finished Goods qty vida adhigama irukka koodathu.");return}
+
+ for(const s of r.flow){
+   if(r.stationData[s] && r.stationData[s].completed >= qty){
+     r.stationData[s].completed -= qty;
+   }else if(r.stationData[s]){
+     alert(s + " completed qty-la dispatch qty-ku enough stock illa. First station completion check pannunga.");
+     return;
+   }
+ }
+
+ r.mouldBalance = Math.max(0, (r.mouldBalance||0) - qty);
+ r.dispatched=(r.dispatched||0)+qty;
+ dispatches.push({id:Date.now(),recordId:r.id,date,item:r.item,partType:r.partType,qty});
+ if(r.stationData["FINISHED GOODS"].completed===0) r.status="DISPATCHED / FG NIL"; else r.status="PARTIAL DISPATCH";
+ save(); document.getElementById("dispatchQtyInput").value=""; renderAll(); showFinishedGoodsQty(); alert("Dispatch saved. Previous stations and Finished Goods qty reduced.");
+}
+function getFilteredRecords(){
+ const from=document.getElementById("filterFrom").value, to=document.getElementById("filterTo").value;
+ const item=document.getElementById("filterItem").value.trim().toUpperCase();
+ const st=document.getElementById("filterStation").value;
+ return records.filter(r=>{
+   if(from && r.date<from) return false;
+   if(to && r.date>to) return false;
+   if(item && !r.item.includes(item)) return false;
+   if(st && !r.flow.includes(st)) return false;
+   return true;
+ });
+}
+function renderDashboard(){
+ const body=document.getElementById("dashBody"); body.innerHTML="";
+ const list=getFilteredRecords();
+ if(!list.length){body.innerHTML='<tr><td colspan="13">No data</td></tr>';return}
+ const stFilter=document.getElementById("filterStation").value;
+ list.forEach((r,i)=>{
+   const cells=stations.map(s=>{
+     if(!r.flow.includes(s)) return `<td><span class="pill empty">N/A</span></td>`;
+     const d=r.stationData[s];
+     const hi=stFilter===s?'style="background:#fff6cc"':"";
+     return `<td ${hi}><b>W:</b> ${d.waiting}<br><b>C:</b> ${d.completed}</td>`;
+   }).join("");
+   body.innerHTML+=`<tr><td>${i+1}</td><td>${r.date}</td><td>${r.item}</td><td>${r.partType}</td><td><b>${r.mouldBalance||0}</b></td>${cells}<td><b>${r.dispatched||0}</b></td><td><span class="pill ${r.status.includes('DISPATCH')?'done':'wait'}">${r.status}</span></td><td class="no-print"><button class="btn-danger" onclick="delRec(${r.id})">Delete</button></td></tr>`;
+ });
+}
+function delRec(id){if(confirm("Are you sure delete?")){records=records.filter(r=>r.id!==id);dispatches=dispatches.filter(d=>d.recordId!==id);mouldAdds=mouldAdds.filter(m=>m.recordId!==id);save();renderAll()}}
+function clearFilters(){["filterFrom","filterTo","filterItem"].forEach(id=>document.getElementById(id).value="");document.getElementById("filterStation").value="";renderDashboard()}
+function renderDispatchReport(){
+ const body=document.getElementById("dispatchBody"); body.innerHTML="";
+ const from=document.getElementById("dFrom").value, to=document.getElementById("dTo").value, item=document.getElementById("dItem").value.trim().toUpperCase();
+ let list=dispatches.filter(d=>!(from&&d.date<from)&&!(to&&d.date>to)&&!(item&&!d.item.includes(item)));
+ if(!list.length){body.innerHTML='<tr><td colspan="5">No dispatch data</td></tr>';return}
+ list.forEach((d,i)=>body.innerHTML+=`<tr><td>${i+1}</td><td>${d.date}</td><td>${d.item}</td><td>${d.partType}</td><td><b>${d.qty}</b></td></tr>`);
+ const total=list.reduce((a,b)=>a+b.qty,0);
+ body.innerHTML+=`<tr><th colspan="4">TOTAL DISPATCH</th><th>${total}</th></tr>`;
+}
+function renderMouldAddReport(){
+ const body=document.getElementById("mouldAddBody"); body.innerHTML="";
+ if(!mouldAdds.length){body.innerHTML='<tr><td colspan="5">No moulding added data</td></tr>';return}
+ mouldAdds.forEach((m,i)=>body.innerHTML+=`<tr><td>${i+1}</td><td>${m.date}</td><td>${m.item}</td><td>${m.partType}</td><td><b>${m.qty}</b> ${m.type==="INITIAL"?"(Initial)":""}</td></tr>`);
+}
+function clearDispatchFilters(){["dFrom","dTo","dItem"].forEach(id=>document.getElementById(id).value="");renderDispatchReport()}
+
+function downloadExcelFile(filename, tableHtml){
+ const fullHtml = `
+ <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+ <head><meta charset="UTF-8"></head><body>${tableHtml}</body></html>`;
+ const blob = new Blob([fullHtml], {type:"application/vnd.ms-excel;charset=utf-8;"});
+ const link = document.createElement("a");
+ link.href = URL.createObjectURL(blob);
+ link.download = filename;
+ document.body.appendChild(link);
+ link.click();
+ document.body.removeChild(link);
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+function exportWipDashboardExcel(){
+ const list = getFilteredRecords();
+ let rows = `<tr><th>SI.NO</th><th>DATE</th><th>ITEM</th><th>PART TYPE</th><th>MOULDING BALANCE</th>`;
+ stations.forEach(s=> rows += `<th>${s} WAITING</th><th>${s} COMPLETED</th>`);
+ rows += `<th>DISPATCHED</th><th>STATUS</th></tr>`;
+ if(!list.length){rows += `<tr><td colspan="15">No data</td></tr>`;}
+ list.forEach((r,i)=>{
+   rows += `<tr><td>${i+1}</td><td>${r.date}</td><td>${r.item}</td><td>${r.partType}</td><td>${r.mouldBalance||0}</td>`;
+   stations.forEach(s=>{
+     if(r.flow.includes(s) && r.stationData[s]) rows += `<td>${r.stationData[s].waiting}</td><td>${r.stationData[s].completed}</td>`;
+     else rows += `<td>N/A</td><td>N/A</td>`;
+   });
+   rows += `<td>${r.dispatched||0}</td><td>${r.status}</td></tr>`;
+ });
+ const fileDate = new Date().toISOString().slice(0,10);
+ downloadExcelFile(`WIP_Dashboard_${fileDate}.xls`, `<table border="1">${rows}</table>`);
+}
+function exportDispatchExcel(){
+ const from=document.getElementById("dFrom").value, to=document.getElementById("dTo").value, item=document.getElementById("dItem").value.trim().toUpperCase();
+ let list=dispatches.filter(d=>!(from&&d.date<from)&&!(to&&d.date>to)&&!(item&&!d.item.includes(item)));
+ let rows = `<tr><th>SI.NO</th><th>DISPATCH DATE</th><th>ITEM</th><th>PART TYPE</th><th>DISPATCH QTY</th></tr>`;
+ if(!list.length){rows += `<tr><td colspan="5">No dispatch data</td></tr>`;}
+ list.forEach((d,i)=> rows += `<tr><td>${i+1}</td><td>${d.date}</td><td>${d.item}</td><td>${d.partType}</td><td>${d.qty}</td></tr>`);
+ const total=list.reduce((a,b)=>a+b.qty,0);
+ rows += `<tr><th colspan="4">TOTAL DISPATCH</th><th>${total}</th></tr>`;
+ const fileDate = new Date().toISOString().slice(0,10);
+ downloadExcelFile(`Dispatch_Report_${fileDate}.xls`, `<table border="1">${rows}</table>`);
+}
+
+function renderAll(){renderSelects();renderDashboard();renderDispatchReport();renderMouldAddReport()}
+if(sessionStorage.getItem("wip_login")==="yes"){document.getElementById("loginPage").classList.add("hidden");document.getElementById("app").classList.remove("hidden");init()}
+</script>
+
+</body></html>
